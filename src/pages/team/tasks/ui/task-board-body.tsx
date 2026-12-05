@@ -1,70 +1,63 @@
 import { Loader2 } from 'lucide-react'
 
-import { sortStagesByPosition } from '@/entities/task'
-import type { StageConfig, StageSchema, TaskSchema } from '@/entities/task'
-import { ExecutorInfo } from '@/entities/team'
+import { selectTasksByStage, taskApi } from '@/entities/task'
+import type { TaskListParams } from '@/entities/task'
+import { useStageData } from '@/entities/stage'
 import { useTranslation } from '@/shared/i18n'
+import { useTeamId } from '@/shared/lib/use-team-id'
 import { ScrollArea } from '@/shared/ui/scroll-area'
 
-import type { TaskCloseRequest } from '../model/task-drag'
 import { DraggableTaskCard } from './draggable-task-card'
 import { DropStageColumn } from './drop-stage-column'
 import { TaskStageDndProvider } from './task-stage-dnd-provider'
 
 type TaskBoardBodyProps = {
-  isLoading: boolean
-  isError: boolean
-  config: StageConfig | undefined
-  tasksByStage: Record<number, TaskSchema[]> | null
-  teamId: number
-  onTaskCloseRequest: (request: TaskCloseRequest) => void
+  params: TaskListParams
 }
 
-export function TaskBoardBody({
-  isLoading,
-  isError,
-  config,
-  tasksByStage,
-  teamId,
-  onTaskCloseRequest,
-}: TaskBoardBodyProps) {
+export function TaskBoardBody({ params }: TaskBoardBodyProps) {
   const { t } = useTranslation()
+  const teamId = useTeamId()
+  const skip = teamId == null
+  const { stages, transitions, isLoading, isError } = useStageData(teamId)
 
-  if (isLoading) {
+  const {
+    data: tasksByStage,
+    isLoading: isTasksLoading,
+    isError: isTasksError,
+  } = taskApi.useGetTasksQuery(
+    { teamId: teamId ?? 0, params },
+    {
+      skip,
+      selectFromResult: ({ data, isLoading, isError }) => ({
+        data: data ? selectTasksByStage(data) : null,
+        isLoading,
+        isError,
+      }),
+    },
+  )
+
+  if (isTasksLoading || isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center py-16">
         <Loader2 className="text-muted-foreground size-6 animate-spin" />
       </div>
     )
   }
-  if (isError || !config) {
+  if (isTasksError || isError || !stages || !transitions) {
     return <p className="text-destructive text-sm">{t('task.board.loadError')}</p>
   }
 
-  const stages: StageSchema[] = sortStagesByPosition(config.stages)
-
   return (
-    <TaskStageDndProvider teamId={teamId} config={config} onTaskCloseRequest={onTaskCloseRequest}>
+    <TaskStageDndProvider>
       <ScrollArea type="always" className="mx-auto min-h-0 w-max max-w-full flex-1">
         <div className="divide-border flex min-h-[var(--scroll-area-height,100dvh)] w-max items-stretch divide-x divide-dashed">
           {stages.map((stage) => {
             const tasks = tasksByStage?.[stage.id] ?? []
             return (
-              <DropStageColumn
-                key={stage.id}
-                stage={stage}
-                count={tasks.length}
-                teamId={teamId}
-                config={config}
-              >
+              <DropStageColumn key={stage.id} stage={stage} count={tasks.length}>
                 {tasks.map((task) => (
-                  <DraggableTaskCard
-                    key={task.id}
-                    teamId={teamId}
-                    task={task}
-                    config={config}
-                    executor={(userId) => <ExecutorInfo teamId={teamId} userId={userId} />}
-                  />
+                  <DraggableTaskCard key={task.id} task={task} />
                 ))}
               </DropStageColumn>
             )

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { useAppDispatch, useAppSelector } from '@/shared/lib/hooks'
 import { refreshToken, selectAccessToken, selectAuthStatus } from '@/shared/auth'
+import { refreshSession } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 
 export function AuthProvider() {
@@ -13,7 +14,7 @@ export function AuthProvider() {
 
   useEffect(() => {
     if (status === 'idle') {
-      void dispatch(refreshToken())
+      void refreshSession<ReturnType<typeof refreshToken>>(dispatch, refreshToken)
     }
   }, [status, dispatch])
 

@@ -2,16 +2,12 @@ import { useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
-import { useParams } from 'react-router-dom'
 import type { DateRange } from 'react-day-picker'
 
-import { selectAllMembers } from '@/entities/team'
-import { teamApi } from '@/entities/team'
-import { selectTasksByStage, stageApi, taskApi } from '@/entities/task'
+import { selectAllMembers, teamApi } from '@/entities/team'
 import { userApi } from '@/entities/user'
-import { openDialog } from '@/shared/model'
-import { useAppDispatch } from '@/shared/lib/hooks'
 import { useTranslation } from '@/shared/i18n'
+import { useTeamId } from '@/shared/lib/use-team-id'
 import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
 import { Button } from '@/shared/ui/button'
 import { FilterGroup } from '@/shared/ui/filter-group'
@@ -50,13 +46,12 @@ type TaskFilterFormValues = {
 }
 
 export function TeamTaskBoard() {
-  const { teamId } = useParams<'teamId'>()
-  const skip = !teamId
+  const teamId = useTeamId()
+  const skip = teamId == null
   const { t } = useTranslation()
-  const dispatch = useAppDispatch()
 
   const { data: members } = teamApi.useGetTeamMembersQuery(
-    { teamId: Number(teamId) },
+    { teamId: teamId ?? 0 },
     {
       skip,
       selectFromResult: ({ data }) => ({
@@ -118,31 +113,9 @@ export function TeamTaskBoard() {
     reset(values)
   })
 
-  const {
-    data: tasksByStage,
-    isLoading: isTasksLoading,
-    isError: isTasksError,
-  } = taskApi.useGetTasksQuery(
-    { teamId: Number(teamId), params },
-    {
-      skip,
-      selectFromResult: ({ data, isLoading, isError }) => ({
-        data: data ? selectTasksByStage(data) : null,
-        isLoading,
-        isError,
-      }),
-    },
-  )
-
-  const {
-    data: stageConfig,
-    isLoading: isStageConfigLoading,
-    isError: isStageConfigError,
-  } = stageApi.useGetStageConfigQuery(Number(teamId), { skip })
-
   const { data: currentUser } = userApi.useGetUserMeQuery()
 
-  if (!teamId) {
+  if (skip) {
     return null
   }
 
@@ -226,22 +199,7 @@ export function TeamTaskBoard() {
           <SidebarTrigger />
         </div>
 
-        <TaskBoardBody
-          isLoading={isTasksLoading || isStageConfigLoading}
-          isError={isTasksError || isStageConfigError}
-          config={stageConfig}
-          tasksByStage={tasksByStage}
-          teamId={Number(teamId)}
-          onTaskCloseRequest={({ teamId: closedTeamId, taskId, stageId, undo }) =>
-            dispatch(
-              openDialog({
-                id: 'grade-task',
-                props: { teamId: closedTeamId, taskId, stageId },
-                onClose: undo,
-              }),
-            )
-          }
-        />
+        <TaskBoardBody params={params} />
       </div>
     </SidebarProvider>
   )

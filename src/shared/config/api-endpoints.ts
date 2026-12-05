@@ -22,7 +22,14 @@ export const API_ENDPOINTS = {
     meeting: (teamId: number, meetingId: number) => `/teams/${teamId}/meeting/${meetingId}`,
     meetingParticipants: (teamId: number, meetingId: number) =>
       `/teams/${teamId}/meeting/${meetingId}/participants`,
-    stageConfig: (teamId: number) => `/teams/${teamId}/stage/config`,
+    stages: (teamId: number) => `/teams/${teamId}/stage`,
+    stage: (teamId: number, stageId: number) => `/teams/${teamId}/stage/${stageId}`,
+    stageCreate: (teamId: number) => `/teams/${teamId}/stage/create-stage`,
+    stageUpdate: (teamId: number, stageId: number) =>
+      `/teams/${teamId}/stage/update-stage/${stageId}`,
+    stageDelete: (teamId: number, stageId: number) =>
+      `/teams/${teamId}/stage/delete-stage/${stageId}`,
+    stageTransitions: (teamId: number) => `/teams/${teamId}/stage/transitions`,
     tasks: (teamId: number) => `/teams/${teamId}/tasks`,
     task: (teamId: number, taskId: number) => `/teams/${teamId}/tasks/${taskId}`,
     taskAvgGrade: (teamId: number) => `/teams/${teamId}/tasks/avg_grade`,

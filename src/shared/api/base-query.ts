@@ -9,8 +9,9 @@ import {
 import { API_ENDPOINTS, API_URL } from '@/shared/config'
 
 import { normalizeApiError, type ApiError } from './error'
+import { refreshSession, type RefreshActionResult } from './session-refresh'
 
-type RefreshTokenThunk = () => { unwrap: () => Promise<unknown> }
+type RefreshTokenThunk = () => RefreshActionResult
 
 type ReauthExtra = {
   refreshToken?: RefreshTokenThunk
@@ -27,18 +28,14 @@ const baseQuery = fetchBaseQuery({
   },
 })
 
-let refreshPromise: Promise<boolean> | null = null
-
-async function refreshTokens(api: BaseQueryApi): Promise<boolean> {
+function refreshTokens(api: BaseQueryApi): Promise<boolean> {
   const extra = api.extra as ReauthExtra
-  if (!extra.refreshToken) return false
+  if (!extra.refreshToken) return Promise.resolve(false)
 
-  try {
-    await api.dispatch(extra.refreshToken()).unwrap()
-    return true
-  } catch {
-    return false
-  }
+  return refreshSession(
+    api.dispatch as (thunk: RefreshActionResult) => RefreshActionResult,
+    extra.refreshToken,
+  )
 }
 
 export const baseQueryWithReauth: BaseQueryFn<
@@ -59,13 +56,7 @@ export const baseQueryWithReauth: BaseQueryFn<
       error.status === 401 &&
       url !== API_ENDPOINTS.auth.refresh
     ) {
-      if (!refreshPromise) {
-        refreshPromise = refreshTokens(api).finally(() => {
-          refreshPromise = null
-        })
-      }
-
-      const refreshed = await refreshPromise
+      const refreshed = await refreshTokens(api)
       if (refreshed) {
         const retry = await baseQuery(args, api, extraOptions)
         if (retry.error) return { error: normalizeApiError(retry.error) }

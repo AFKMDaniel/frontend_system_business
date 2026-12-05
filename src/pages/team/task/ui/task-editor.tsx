@@ -4,6 +4,7 @@ import { Pencil, X } from 'lucide-react'
 import { object, string } from 'yup'
 
 import { taskApi } from '@/entities/task'
+import type { TaskSchema } from '@/entities/task'
 import { usePrivileged } from '@/entities/user'
 import { i18n, useTranslation } from '@/shared/i18n'
 import { useFormWithErrorHandling } from '@/shared/lib/hooks'
@@ -13,19 +14,12 @@ import { FormInput } from '@/shared/ui/form'
 import { FormRichText } from '@/shared/ui/form'
 import { RichTextContent } from '@/shared/ui/rich-text'
 
-import type { TaskSchema } from '@/entities/task'
-
 const taskEditorSchema = object({
   title: string()
     .trim()
     .required(() => i18n.t('task.edit.errors.titleRequired')),
   description: string().default(''),
 })
-
-type TaskEditorProps = {
-  teamId: number
-  task: TaskSchema
-}
 
 type TaskEditorFormValues = {
   title: string
@@ -34,14 +28,13 @@ type TaskEditorFormValues = {
 
 const HEADING_CLASS = 'text-lg font-bold'
 
-export function TaskEditor({ teamId, task }: TaskEditorProps) {
+export function TaskEditor({ task }: { task: TaskSchema }) {
   const { t } = useTranslation()
+  const teamId = task.team_id
   const canEdit = usePrivileged(teamId)
 
   const [isEditing, setIsEditing] = useState(false)
   const [updateTask, { isLoading }] = taskApi.useUpdateTaskMutation()
-
-  const defaultValues = { title: task.title, description: task.description }
 
   const {
     control,
@@ -50,7 +43,7 @@ export function TaskEditor({ teamId, task }: TaskEditorProps) {
     formState: { isDirty },
   } = useFormWithErrorHandling<TaskEditorFormValues>({
     resolver: yupResolver(taskEditorSchema),
-    defaultValues,
+    defaultValues: { title: task.title, description: task.description },
     fallback: t('task.edit.errors.failed'),
   })
 

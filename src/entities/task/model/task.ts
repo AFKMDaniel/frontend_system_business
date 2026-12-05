@@ -1,4 +1,4 @@
-import type { StageSchema } from './stage'
+import type { StageSchema } from '@/entities/stage/@x/task'
 
 export type GradeTask = 1 | 2 | 3 | 4 | 5
 

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { CalendarDays } from 'lucide-react'
 import { generatePath, Link } from 'react-router-dom'
 
-import type { StageType } from '../model/stage'
+import type { StageType } from '@/entities/stage/@x/task'
 import { cn } from '@/shared/lib/utils'
 import { formatDate, useTranslation } from '@/shared/i18n'
 import { ROUTES } from '@/shared/config'
@@ -39,7 +39,7 @@ const STAGE_TYPE_META: Record<StageType, StageMeta> = {
 
 type TaskCardProps = {
   task: TaskSchema
-  executor: (userId: number | null) => ReactNode
+  executor: ReactNode
 }
 
 export function TaskCard({ task, executor }: TaskCardProps) {
@@ -77,7 +77,7 @@ export function TaskCard({ task, executor }: TaskCardProps) {
               {t('task.due')} {formatDate(new Date(task.deadline), 'd MMM yyyy')}
             </span>
           </span>
-          {executor(task.executor_user_id)}
+          {executor}
         </div>
       </CardContent>
     </Card>

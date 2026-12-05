@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { CalendarDays, ChevronDown } from 'lucide-react'
 
 import { ExecutorInfo, selectAllMembers, teamApi } from '@/entities/team'
-import { getAllowedStageIds, stageApi, taskApi } from '@/entities/task'
-import type { StageSchema } from '@/entities/task'
-import { userApi, usePrivileged } from '@/entities/user'
+import type { StageSchema } from '@/entities/stage'
+import { taskApi } from '@/entities/task'
+import type { TaskSchema } from '@/entities/task'
+import { usePrivileged } from '@/entities/user'
 import { formatDate, useTranslation } from '@/shared/i18n'
 import { useAppDispatch } from '@/shared/lib/hooks'
 import { openDialog } from '@/shared/model'
@@ -22,12 +23,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { Rating } from '@/shared/ui/rating'
 
-import type { TaskSchema } from '@/entities/task'
-
-type TaskDetailsPanelProps = {
-  teamId: number
-  task: TaskSchema
-}
+import { useAllowedStages } from '../model/use-allowed-stages'
 
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -38,14 +34,13 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
   )
 }
 
-export function TaskDetailsPanel({ teamId, task }: TaskDetailsPanelProps) {
+export function TaskDetailsPanel({ task }: { task: TaskSchema }) {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
+  const teamId = task.team_id
   const isPrivileged = usePrivileged(teamId)
-  const { data: currentUser } = userApi.useGetUserMeQuery()
-  const isExecutor = task.executor_user_id === (currentUser?.id ?? null)
+  const executorEmail = task.executor?.email ?? null
 
-  const { data: stageConfig } = stageApi.useGetStageConfigQuery(teamId)
   const [updateTaskStage] = taskApi.useUpdateTaskStageMutation()
   const [updateTaskExecutor] = taskApi.useUpdateTaskExecutorMutation()
   const [updateTask] = taskApi.useUpdateTaskMutation()
@@ -60,24 +55,13 @@ export function TaskDetailsPanel({ teamId, task }: TaskDetailsPanelProps) {
   const members = membersData ?? []
 
   const [isDeadlineOpen, setIsDeadlineOpen] = useState(false)
+
+  const allowedStages = useAllowedStages(teamId, task.stage.id, task.executor_user_id)
+
   const deadlineDate = task.deadline ? new Date(task.deadline) : undefined
   const canEditDeadline = isPrivileged
   // The backend only persists executor changes while the task is in the OPEN stage.
   const canEditAssignee = isPrivileged && task.stage.type === 'OPEN'
-
-  const allowedStages = useMemo(() => {
-    if (!stageConfig) return []
-
-    const allowedStageIds = getAllowedStageIds(task.stage.id, stageConfig, {
-      isPrivileged,
-      isExecutor,
-      hasExecutor: task.executor_user_id != null,
-    })
-
-    return allowedStageIds
-      .map((stageId) => stageConfig.stages.find((stage) => stage.id === stageId))
-      .filter((stage): stage is StageSchema => stage != null)
-  }, [stageConfig, task.stage.id, task.executor_user_id, isPrivileged, isExecutor])
 
   const handleStageChange = async (stage: StageSchema) => {
     if (stage.type === 'END') {
@@ -159,7 +143,7 @@ export function TaskDetailsPanel({ teamId, task }: TaskDetailsPanelProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="xs" className="gap-1">
-                <ExecutorInfo teamId={teamId} userId={task.executor_user_id} />
+                <ExecutorInfo email={executorEmail} />
                 <ChevronDown className="text-muted-foreground size-3" />
               </Button>
             </DropdownMenuTrigger>
@@ -181,7 +165,7 @@ export function TaskDetailsPanel({ teamId, task }: TaskDetailsPanelProps) {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <ExecutorInfo teamId={teamId} userId={task.executor_user_id} />
+          <ExecutorInfo email={executorEmail} />
         )}
       </DetailRow>
 

@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
 
+// TODO: lazy-load page modules per route to split the client bundle.
 import { Providers } from '@/app/providers'
 import { HomeLayout } from '@/app/layouts/home-layout'
 import { TeamLayout } from '@/app/layouts/team-layout'

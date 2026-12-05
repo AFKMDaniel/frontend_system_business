@@ -4,7 +4,7 @@ import { rootApi } from '@/shared/api'
 import { API_ENDPOINTS } from '@/shared/config'
 
 import { taskAdapter } from '../lib/task-adapter'
-import type { StageSchema } from '../model/stage'
+import type { StageSchema } from '@/entities/stage/@x/task'
 
 import type {
   OutAVGGradeTaskSchema,

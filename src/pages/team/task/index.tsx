@@ -60,10 +60,10 @@ export function TeamTaskPage() {
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_16rem]">
         <div className="flex min-w-0 flex-col gap-4">
-          <TaskEditor teamId={parsedTeamId} task={task} />
+          <TaskEditor task={task} />
         </div>
 
-        <TaskDetailsPanel teamId={parsedTeamId} task={task} />
+        <TaskDetailsPanel task={task} />
       </div>
     </div>
   )

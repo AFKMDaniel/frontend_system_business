@@ -1,9 +1,10 @@
 import { useMemo, type ReactNode } from 'react'
 import { useDroppable, useDragOperation } from '@dnd-kit/react'
 
-import { getAllowedStageIds } from '@/entities/task'
-import type { StageConfig, StageSchema } from '@/entities/task'
-import { userApi, usePrivileged } from '@/entities/user'
+import { getAllowedStageIds, useStageData } from '@/entities/stage'
+import type { StageSchema } from '@/entities/stage'
+import { usePrivileged, userApi } from '@/entities/user'
+import { useTeamId } from '@/shared/lib/use-team-id'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 
@@ -12,24 +13,24 @@ import type { TaskDragData } from '../model/task-drag'
 type DropStageColumnProps = {
   stage: StageSchema
   count: number
-  teamId: number
-  config: StageConfig
   children: ReactNode
 }
 
-export function DropStageColumn({ stage, count, teamId, config, children }: DropStageColumnProps) {
-  const isPrivileged = usePrivileged(teamId)
+export function DropStageColumn({ stage, count, children }: DropStageColumnProps) {
+  const teamId = useTeamId()
+  const { transitions = [] } = useStageData(teamId)
   const { data: currentUser } = userApi.useGetUserMeQuery()
+  const isPrivileged = usePrivileged(teamId ?? 0)
   const currentUserId = currentUser?.id ?? null
 
   const isAllowed = useMemo(
     () => (sourceData: TaskDragData) =>
-      getAllowedStageIds(sourceData.stageId, config, {
+      getAllowedStageIds(sourceData.stageId, transitions, {
         isPrivileged,
         isExecutor: sourceData.executorUserId === currentUserId,
         hasExecutor: sourceData.executorUserId != null,
       }).includes(stage.id),
-    [config, isPrivileged, currentUserId, stage.id],
+    [transitions, isPrivileged, currentUserId, stage.id],
   )
 
   const { ref, isDropTarget } = useDroppable({

@@ -1,3 +1,4 @@
+// TODO: move dialog open/content state from Redux to React context.
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
 export type CurrentDialog = DialogPayload | null

@@ -1,32 +1,38 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useDraggable } from '@dnd-kit/react'
 
-import { getAllowedStageIds, TaskCard } from '@/entities/task'
-import type { StageConfig, TaskSchema } from '@/entities/task'
-import { userApi, usePrivileged } from '@/entities/user'
+import { getAllowedStageIds, useStageData } from '@/entities/stage'
+import { TaskCard } from '@/entities/task'
+import type { TaskSchema } from '@/entities/task'
+import { ExecutorInfo } from '@/entities/team'
+import { usePrivileged, userApi } from '@/entities/user'
+import { useTeamId } from '@/shared/lib/use-team-id'
 import { cn } from '@/shared/lib/utils'
 
 type DraggableTaskCardProps = {
-  teamId: number
   task: TaskSchema
-  config: StageConfig
-  executor: (userId: number | null) => ReactNode
 }
 
-export function DraggableTaskCard({ teamId, task, config, executor }: DraggableTaskCardProps) {
-  const isPrivileged = usePrivileged(teamId)
+export function DraggableTaskCard({ task }: DraggableTaskCardProps) {
+  const teamId = useTeamId()
+  const { transitions = [] } = useStageData(teamId)
   const { data: currentUser } = userApi.useGetUserMeQuery()
-  const currentUserId = currentUser?.id ?? null
-  const isExecutor = task.executor_user_id === currentUserId
+  const isPrivileged = usePrivileged(teamId ?? 0)
+
   const isMovable = useMemo(
     () =>
-      (isPrivileged || isExecutor) &&
-      getAllowedStageIds(task.stage.id, config, {
+      getAllowedStageIds(task.stage.id, transitions, {
         isPrivileged,
-        isExecutor,
+        isExecutor: task.executor_user_id === currentUser?.id,
         hasExecutor: task.executor_user_id != null,
       }).length > 0,
-    [isPrivileged, isExecutor, task.stage.id, task.executor_user_id, config],
+    [
+      task.stage.id,
+      task.executor_user_id,
+      transitions,
+      isPrivileged,
+      currentUser?.id,
+    ],
   )
 
   const { ref, isDragging } = useDraggable({
@@ -37,7 +43,10 @@ export function DraggableTaskCard({ teamId, task, config, executor }: DraggableT
 
   return (
     <div ref={ref} className={cn(isMovable && 'cursor-grab', isDragging && 'opacity-60')}>
-      <TaskCard task={task} executor={executor} />
+      <TaskCard
+        task={task}
+        executor={<ExecutorInfo email={task.executor?.email ?? null} />}
+      />
     </div>
   )
 }
