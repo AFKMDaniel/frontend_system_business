@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from 'react'
+import { ThemeProvider } from 'next-themes'
 import { Provider } from 'react-redux'
 
 import { Toaster } from '@/shared/ui/sonner'
@@ -10,10 +11,18 @@ import { store } from './store'
 export function Providers({ children }: PropsWithChildren) {
   return (
     <Provider store={store}>
-      <AuthProvider />
-      {children}
-      <DialogHost />
-      <Toaster />
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        storageKey="theme"
+        disableTransitionOnChange
+      >
+        <AuthProvider />
+        {children}
+        <DialogHost />
+        <Toaster />
+      </ThemeProvider>
     </Provider>
   )
 }

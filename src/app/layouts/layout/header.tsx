@@ -6,6 +6,7 @@ import { useAppDispatch } from '@/shared/lib/hooks'
 import { userApi } from '@/entities/user'
 import { useLogoutMutation } from '@/shared/auth'
 import { LanguageMenuItems } from '@/features/language'
+import { ThemeMenuItems } from '@/features/theme'
 import { useTranslation } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
@@ -64,6 +65,8 @@ export function Header({ title, tabs }: HeaderProps) {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <LanguageMenuItems />
+              <DropdownMenuSeparator />
+              <ThemeMenuItems />
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
