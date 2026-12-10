@@ -1,25 +1,30 @@
+import { Suspense } from 'react'
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
 
-// TODO: lazy-load page modules per route to split the client bundle.
 import { Providers } from '@/app/providers'
 import { HomeLayout } from '@/app/layouts/home-layout'
 import { TeamLayout } from '@/app/layouts/team-layout'
 import { ROUTES } from '@/shared/config'
-import { ForbiddenPage } from '@/pages/forbidden'
-import { LoginPage } from '@/pages/login'
-import { RegisterPage } from '@/pages/register'
-import { HomePage } from '@/pages/home'
-import { TeamMembersPage } from '@/pages/team/members'
-import { TeamMeetingsPage } from '@/pages/team/meetings'
-import { TeamTasksPage } from '@/pages/team/tasks'
-import { TeamTaskPage } from '@/pages/team/task'
 import { AuthGuard, GuestGuard } from './guards'
+import {
+  ForbiddenPage,
+  HomePage,
+  LoginPage,
+  RegisterPage,
+  TeamMeetingsPage,
+  TeamMembersPage,
+  TeamTaskPage,
+  TeamTasksPage,
+} from './lazy-pages'
+import { PageLoader } from './page-loader'
 
 export const router = createBrowserRouter([
   {
     element: (
       <Providers>
-        <Outlet />
+        <Suspense fallback={<PageLoader className="min-h-dvh items-center" />}>
+          <Outlet />
+        </Suspense>
       </Providers>
     ),
     children: [

@@ -1,5 +1,6 @@
-import type { PropsWithChildren } from 'react'
+import { Suspense, type PropsWithChildren } from 'react'
 
+import { PageLoader } from '@/app/router/page-loader'
 import { cn } from '@/shared/lib/utils'
 
 import { Header, type HeaderTab } from './header'
@@ -20,7 +21,9 @@ export function Layout({ title, tabs, children, fullWidth }: LayoutProps) {
           fullWidth ? 'flex min-h-0 max-w-none flex-1 flex-col' : 'max-w-6xl',
         )}
       >
-        {children}
+        <Suspense fallback={<PageLoader className={fullWidth ? 'flex-1' : undefined} />}>
+          {children}
+        </Suspense>
       </main>
     </div>
   )

@@ -1,5 +1,6 @@
-import { createElement } from 'react'
+import { createElement, Suspense } from 'react'
 import type { AnimationEvent, ReactNode } from 'react'
+import { Loader2 } from 'lucide-react'
 
 import { useAppDispatch, useAppSelector } from '@/shared/lib/hooks'
 import {
@@ -39,7 +40,15 @@ export function DialogHost() {
       }}
     >
       <DialogContent onAnimationEnd={handleAnimationEnd}>
-        {content ? renderDialog(content.id, content.props) : null}
+        <Suspense
+          fallback={
+            <div className="flex justify-center py-8">
+              <Loader2 className="text-muted-foreground size-5 animate-spin" />
+            </div>
+          }
+        >
+          {content ? renderDialog(content.id, content.props) : null}
+        </Suspense>
       </DialogContent>
     </Dialog>
   )
