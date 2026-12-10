@@ -1,5 +1,6 @@
 {
   "common": {
+    "loading": "Loading…",
     "errors": {
       "generic": "Something went wrong"
     }
@@ -184,5 +185,11 @@
   },
   "languageSwitch": {
     "label": "Language"
+  },
+  "themeSwitch": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }
