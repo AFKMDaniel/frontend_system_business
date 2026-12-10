@@ -102,6 +102,7 @@
       "me": "я",
       "apply": "Применить",
       "filters": "Фильтры",
+      "emptyColumn": "Нет задач",
       "moveStageError": "Не удалось изменить этап задачи."
     },
     "backToBoard": "К списку задач",
@@ -159,6 +160,11 @@
     "redo": "Повторить"
   },
   "header": {
+    "profile": "Меню профиля",
+    "teamNavigation": "Разделы команды",
+    "stages": "Этапы",
+    "transitions": "Переходы",
+    "sectionUnavailable": "Раздел пока недоступен",
     "joinTeam": "Присоединиться",
     "logOut": "Выйти"
   },

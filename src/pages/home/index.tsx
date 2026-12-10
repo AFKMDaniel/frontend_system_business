@@ -17,13 +17,18 @@ export function HomePage() {
   const openJoinTeamDialog = () => dispatch(openDialog({ id: 'join-team' }))
 
   return (
-    <div className="grid grid-cols-1 grid-rows-1 items-start justify-items-center gap-6 lg:grid-cols-[240px_1fr]">
-      <UserInfo />
-
-      <div className="w-full">
-        <div className="mb-6">
-          <h1 className="text-xl font-semibold">{t('home.teams')}</h1>
-          <p className="text-muted-foreground text-sm">{t('home.teamsSubtitle')}</p>
+    <div className="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <section className="min-w-0">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div className="grid gap-1">
+            <h1 className="text-3xl font-semibold tracking-tight">{t('home.teams')}</h1>
+            <p className="text-muted-foreground text-sm">{t('home.teamsSubtitle')}</p>
+          </div>
+          {teams.length > 0 && (
+            <Button variant="outline" onClick={openJoinTeamDialog}>
+              {t('home.joinTeam')}
+            </Button>
+          )}
         </div>
 
         {isLoading ? (
@@ -50,7 +55,8 @@ export function HomePage() {
             ))}
           </ul>
         )}
-      </div>
+      </section>
+      <UserInfo />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { Skeleton } from '@/shared/ui/skeleton'
 
 import { selectTasksByStage, taskApi } from '@/entities/task'
 import type { TaskListParams } from '@/entities/task'
@@ -39,8 +39,17 @@ export function TaskBoardBody({ params }: TaskBoardBodyProps) {
 
   if (isTasksLoading || isLoading) {
     return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <Loader2 className="text-muted-foreground size-6 animate-spin" />
+      <div className="flex min-h-0 flex-1 gap-3 overflow-hidden" aria-busy="true">
+        {[1, 2, 3, 4].map((column) => (
+          <div
+            key={column}
+            className="bg-muted/50 flex w-64 shrink-0 grow flex-col gap-3 border p-3 sm:w-68"
+          >
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+        ))}
       </div>
     )
   }
@@ -54,7 +63,7 @@ export function TaskBoardBody({ params }: TaskBoardBodyProps) {
         type="always"
         className="mx-auto min-h-0 w-full flex-1 [&>[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:hidden [&>[data-slot=scroll-area-viewport]>div]:flex! [&>[data-slot=scroll-area-viewport]>div]:h-full"
       >
-        <div className="divide-border flex w-max items-stretch divide-x divide-dashed">
+        <div className="flex w-max min-w-full items-stretch gap-3 pb-3">
           {stages.map((stage) => {
             const tasks = tasksByStage?.[stage.id] ?? []
             return (

@@ -3,18 +3,19 @@ import { Suspense, type PropsWithChildren } from 'react'
 import { PageLoader } from '@/app/router/page-loader'
 import { cn } from '@/shared/lib/utils'
 
-import { Header, type HeaderTab } from './header'
+import { Header, type HeaderSettingsTab, type HeaderTab } from './header'
 
 type LayoutProps = PropsWithChildren<{
   title: string
   tabs?: HeaderTab[]
+  settingsTabs?: HeaderSettingsTab[]
   fullWidth?: boolean
 }>
 
-export function Layout({ title, tabs, children, fullWidth }: LayoutProps) {
+export function Layout({ title, tabs, settingsTabs, children, fullWidth }: LayoutProps) {
   return (
     <div className={cn(fullWidth ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-dvh')}>
-      <Header title={title} tabs={tabs} />
+      <Header title={title} tabs={tabs} settingsTabs={settingsTabs} />
       <main
         className={cn(
           'mx-auto w-full px-4 py-8',

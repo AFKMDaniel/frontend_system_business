@@ -11,8 +11,8 @@ export function TaskDetailsPanel({ task }: { task: TaskSchema }) {
   const { t } = useTranslation()
 
   return (
-    <aside className="bg-card flex flex-col gap-3 rounded-lg border p-4">
-      <h2 className="text-lg font-bold">{t('task.details.title')}</h2>
+    <aside className="bg-card flex flex-col border px-4 py-2">
+      <h2 className="border-b py-3 text-base font-semibold">{t('task.details.title')}</h2>
 
       <DetailRow label={t('task.details.stage')}>
         <TaskStageSelect task={task} />

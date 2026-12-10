@@ -23,20 +23,17 @@ export function UserInfo() {
   }
 
   return (
-    <div className="flex w-full items-center gap-6 text-left lg:flex-col lg:items-start">
-      <Avatar className="aspect-square size-40 lg:size-60">
-        <AvatarFallback className="text-5xl font-semibold lg:text-7xl">
+    <div className="bg-card flex min-w-0 items-center gap-3 border p-4 text-left">
+      <Avatar className="size-10 shrink-0">
+        <AvatarFallback className="font-semibold">
           {user.email.charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>
-      <div className="flex flex-col gap-1.5">
-        <p className="truncate text-xl font-semibold">{user.email}</p>
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="text-sm font-semibold break-all">{user.email}</p>
         <div className="flex flex-wrap items-center gap-1.5">
           {user.roles.map((role) => (
-            <span
-              key={role.name}
-              className="bg-muted text-muted-foreground inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium"
-            >
+            <span key={role.name} className="text-muted-foreground text-xs">
               {getRoleLabel(t, role.name)}
             </span>
           ))}

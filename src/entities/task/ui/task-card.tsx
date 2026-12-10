@@ -6,35 +6,15 @@ import type { StageType } from '@/entities/stage/@x/task'
 import { cn } from '@/shared/lib/utils'
 import { formatDate, useTranslation } from '@/shared/i18n'
 import { ROUTES } from '@/shared/config'
-import { Badge } from '@/shared/ui/badge'
-import { Card, CardContent, CardHeader } from '@/shared/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Rating } from '@/shared/ui/rating'
 
 import type { TaskSchema } from '../model/task'
 
-type StageMeta = {
-  badgeVariant: 'default' | 'secondary' | 'outline'
-  badgeClassName: string
-  accentClassName: string
-}
-
-const STAGE_TYPE_META: Record<StageType, StageMeta> = {
-  OPEN: {
-    badgeVariant: 'secondary',
-    badgeClassName: '',
-    accentClassName: 'border-l-muted-foreground/25',
-  },
-  MIDDLE: {
-    badgeVariant: 'default',
-    badgeClassName: '',
-    accentClassName: 'border-l-primary',
-  },
-  END: {
-    badgeVariant: 'outline',
-    badgeClassName:
-      'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:text-emerald-400',
-    accentClassName: 'border-l-emerald-500',
-  },
+const STAGE_ACCENT: Record<StageType, string> = {
+  OPEN: 'border-l-muted-foreground/40',
+  MIDDLE: 'border-l-primary',
+  END: 'border-l-emerald-500',
 }
 
 type TaskCardProps = {
@@ -43,33 +23,30 @@ type TaskCardProps = {
 }
 
 export function TaskCard({ task, executor }: TaskCardProps) {
-  const meta = STAGE_TYPE_META[task.stage.type]
   const { t } = useTranslation()
 
   return (
-    <Card className={cn('border-l-4', meta.accentClassName)}>
+    <Card
+      size="sm"
+      className={cn(
+        'focus-within:ring-ring gap-2 border-l-2 shadow-xs transition-shadow hover:shadow-sm',
+        STAGE_ACCENT[task.stage.type],
+      )}
+    >
       <CardHeader>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant={meta.badgeVariant} className={meta.badgeClassName || undefined}>
-            {task.stage.name}
-          </Badge>
-          {task.grade != null ? (
-            <div className="flex items-center gap-1.5">
-              <Rating rate={task.grade} />
-            </div>
-          ) : null}
-        </div>
+        <CardTitle>
+          <Link
+            to={generatePath(ROUTES.teamTask, {
+              teamId: String(task.team_id),
+              taskId: String(task.id),
+            })}
+            className="line-clamp-2 font-semibold break-words underline-offset-4 hover:underline focus-visible:underline"
+          >
+            {task.title}
+          </Link>
+        </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <Link
-          to={generatePath(ROUTES.teamTask, {
-            teamId: String(task.team_id),
-            taskId: String(task.id),
-          })}
-          className="hover:underline"
-        >
-          <p className="line-clamp-2 text-sm">{task.title}</p>
-        </Link>
+      <CardContent className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
             <CalendarDays className="size-3.5 shrink-0" />
@@ -79,6 +56,7 @@ export function TaskCard({ task, executor }: TaskCardProps) {
           </span>
           {executor}
         </div>
+        {task.grade != null && <Rating rate={task.grade} className="w-22" />}
       </CardContent>
     </Card>
   )

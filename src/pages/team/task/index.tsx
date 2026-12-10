@@ -21,10 +21,7 @@ export function TeamTaskPage() {
     data: task,
     isLoading,
     isError,
-  } = taskApi.useGetTaskByIdQuery(
-    { teamId: parsedTeamId, taskId: parsedTaskId },
-    { skip },
-  )
+  } = taskApi.useGetTaskByIdQuery({ teamId: parsedTeamId, taskId: parsedTaskId }, { skip })
 
   if (!teamId || !taskId) {
     return null
@@ -50,7 +47,7 @@ export function TeamTaskPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
       <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit">
         <Link to={generatePath(ROUTES.team, { teamId })}>
           <ArrowLeft data-icon="inline-start" />
@@ -58,7 +55,7 @@ export function TeamTaskPage() {
         </Link>
       </Button>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_16rem]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <TaskEditor task={task} />
         </div>

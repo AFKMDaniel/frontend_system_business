@@ -123,83 +123,93 @@ export function TeamTaskBoard() {
     <SidebarProvider
       open={isFiltersOpen}
       onOpenChange={setIsFiltersOpen}
-      className="relative flex min-h-0 flex-1 items-stretch"
-      style={{ '--sidebar-width': '24rem' } as CSSProperties}
+      className="min-h-0 flex-1 flex-col gap-4"
+      style={{ '--sidebar-width': '17rem' } as CSSProperties}
     >
-      <Sidebar collapsible="icon" className="absolute h-full">
-        <SidebarHeader className="flex-row items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1.5">
-          <span className="truncate text-sm font-medium group-data-[collapsible=icon]:hidden">
-            {t('task.board.filters')}
-          </span>
-          <SidebarTrigger />
-        </SidebarHeader>
+      <div className="flex shrink-0 items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold tracking-tight">{t('team.tasks')}</h1>
+        <SidebarTrigger
+          variant={isFiltersOpen ? 'secondary' : 'outline'}
+          size="sm"
+          label={t('task.board.filters')}
+          aria-pressed={isFiltersOpen}
+        />
+      </div>
+      <div className="relative flex min-h-0 w-full flex-1 overflow-hidden">
+        <Sidebar
+          variant="floating"
+          className="absolute h-full p-0 transition-[left,right,width,visibility] group-data-[collapsible=offcanvas]:invisible"
+        >
+          <SidebarHeader className="flex-row items-center justify-between gap-2 border-b px-4 py-3">
+            <span className="truncate text-sm font-semibold">{t('task.board.filters')}</span>
+            <SidebarTrigger className="md:hidden" aria-label={t('task.board.filters')} />
+          </SidebarHeader>
 
-        <SidebarContent className="group-data-[collapsible=icon]:hidden">
-          <form
-            id="task-filters"
-            onSubmit={onSubmit}
-            className="flex min-h-full flex-col gap-4 p-2"
-          >
-            <FilterGroup label={t('task.board.assignee')}>
-              <FormCombobox
-                control={control}
-                name="executor"
-                items={executorOptions}
-                itemToStringLabel={(option) =>
-                  executorOptions.find((item) => item.value === option.value)?.label ?? option.label
-                }
-              >
-                <ComboboxTrigger
-                  type="button"
-                  render={
-                    <Button variant="outline" className="w-full justify-between font-normal" />
+          <SidebarContent>
+            <form id="task-filters" onSubmit={onSubmit} className="flex flex-col gap-5 p-4">
+              <FilterGroup label={t('task.board.assignee')}>
+                <FormCombobox
+                  control={control}
+                  name="executor"
+                  items={executorOptions}
+                  itemToStringLabel={(option) =>
+                    executorOptions.find((item) => item.value === option.value)?.label ??
+                    option.label
                   }
                 >
-                  <ComboboxValue />
-                </ComboboxTrigger>
-                <ComboboxContent>
-                  <ComboboxInput showTrigger={false} placeholder={t('task.board.searchExecutor')} />
-                  <ComboboxEmpty>{t('task.board.noExecutors')}</ComboboxEmpty>
-                  <ComboboxList>
-                    {(option) => (
-                      <ComboboxItem key={option.value} value={option}>
-                        {option.userId != null && (
-                          <Avatar size="sm">
-                            <AvatarFallback>{option.label.charAt(0).toUpperCase()}</AvatarFallback>
-                          </Avatar>
-                        )}
-                        <span className="truncate">
-                          {option.label}
-                          {option.userId != null && option.userId === currentUser?.id && (
-                            <span className="text-muted-foreground"> ({t('task.board.me')})</span>
+                  <ComboboxTrigger
+                    type="button"
+                    render={
+                      <Button variant="outline" className="w-full justify-between font-normal" />
+                    }
+                  >
+                    <ComboboxValue />
+                  </ComboboxTrigger>
+                  <ComboboxContent>
+                    <ComboboxInput
+                      showTrigger={false}
+                      placeholder={t('task.board.searchExecutor')}
+                    />
+                    <ComboboxEmpty>{t('task.board.noExecutors')}</ComboboxEmpty>
+                    <ComboboxList>
+                      {(option) => (
+                        <ComboboxItem key={option.value} value={option}>
+                          {option.userId != null && (
+                            <Avatar size="sm">
+                              <AvatarFallback>
+                                {option.label.charAt(0).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
                           )}
-                        </span>
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </FormCombobox>
-            </FilterGroup>
+                          <span className="truncate">
+                            {option.label}
+                            {option.userId != null && option.userId === currentUser?.id && (
+                              <span className="text-muted-foreground"> ({t('task.board.me')})</span>
+                            )}
+                          </span>
+                        </ComboboxItem>
+                      )}
+                    </ComboboxList>
+                  </ComboboxContent>
+                </FormCombobox>
+              </FilterGroup>
 
-            <FilterGroup label={t('task.board.dateRange')}>
-              <FormDatePicker control={control} name="dateRange" mode="range" />
-            </FilterGroup>
+              <FilterGroup label={t('task.board.dateRange')}>
+                <FormDatePicker control={control} name="dateRange" mode="range" />
+              </FilterGroup>
 
-            <div className="mt-auto flex justify-end p-2">
-              <Button type="submit" disabled={!isDirty}>
-                {t('task.board.apply')}
-              </Button>
-            </div>
-          </form>
-        </SidebarContent>
-      </Sidebar>
+              <div className="flex justify-end border-t pt-4">
+                <Button type="submit" size="sm" disabled={!isDirty}>
+                  {t('task.board.apply')}
+                </Button>
+              </div>
+            </form>
+          </SidebarContent>
+        </Sidebar>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="flex shrink-0 items-center gap-2 pb-4 md:hidden">
-          <SidebarTrigger />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col md:transition-[padding-left] md:duration-200 md:ease-linear md:peer-data-[state=expanded]:pl-4">
+          <TaskBoardBody params={params} />
         </div>
-
-        <TaskBoardBody params={params} />
       </div>
     </SidebarProvider>
   )

@@ -102,6 +102,7 @@
       "me": "me",
       "apply": "Apply",
       "filters": "Filters",
+      "emptyColumn": "No tasks",
       "moveStageError": "Failed to change task stage."
     },
     "backToBoard": "Back to board",
@@ -159,6 +160,11 @@
     "redo": "Redo"
   },
   "header": {
+    "profile": "Profile menu",
+    "teamNavigation": "Team sections",
+    "stages": "Stages",
+    "transitions": "Transitions",
+    "sectionUnavailable": "Section unavailable",
     "joinTeam": "Join team",
     "logOut": "Log out"
   },
