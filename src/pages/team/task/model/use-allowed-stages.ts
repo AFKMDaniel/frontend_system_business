@@ -23,10 +23,13 @@ export function useAllowedStages(
       return []
     }
 
+    const currentStage = stages.stages.find((stage) => stage.id === currentStageId)
+
     const allowedStageIds = getAllowedStageIds(currentStageId, transitions.transitions, {
       isPrivileged,
       isExecutor,
       hasExecutor,
+      isClosedStage: currentStage?.type === 'END',
     })
 
     return allowedStageIds

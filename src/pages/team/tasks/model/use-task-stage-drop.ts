@@ -37,6 +37,7 @@ export function useTaskStageDrop() {
       isPrivileged,
       isExecutor: data.executorUserId === currentUserId,
       hasExecutor: data.executorUserId != null,
+      isClosedStage: stages.find((stage) => stage.id === data.stageId)?.type === 'END',
     })
     if (!allowed.includes(targetStage.id)) return
 

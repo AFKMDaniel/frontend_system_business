@@ -4,6 +4,7 @@ export type StageTransitionAccess = {
   isPrivileged: boolean
   isExecutor: boolean
   hasExecutor: boolean
+  isClosedStage: boolean
 }
 
 export function getAllowedStageIds(
@@ -11,7 +12,13 @@ export function getAllowedStageIds(
   transitions: StageTransition[],
   access: StageTransitionAccess,
 ): number[] {
-  if (!access.hasExecutor || (!access.isPrivileged && !access.isExecutor)) {
+  // A task needs an executor to move, except when it is being reopened from END.
+  if (!access.hasExecutor && !access.isClosedStage) {
+    return []
+  }
+
+  // Executors may only move their own tasks; managers/admins may move any task.
+  if (!access.isPrivileged && !access.isExecutor) {
     return []
   }
 

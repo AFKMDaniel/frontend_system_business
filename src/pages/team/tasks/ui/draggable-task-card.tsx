@@ -25,9 +25,11 @@ export function DraggableTaskCard({ task }: DraggableTaskCardProps) {
         isPrivileged,
         isExecutor: task.executor_user_id === currentUser?.id,
         hasExecutor: task.executor_user_id != null,
+        isClosedStage: task.stage.type === 'END',
       }).length > 0,
     [
       task.stage.id,
+      task.stage.type,
       task.executor_user_id,
       transitions,
       isPrivileged,

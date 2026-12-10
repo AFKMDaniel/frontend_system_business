@@ -18,7 +18,7 @@ type DropStageColumnProps = {
 
 export function DropStageColumn({ stage, count, children }: DropStageColumnProps) {
   const teamId = useTeamId()
-  const { transitions = [] } = useStageData(teamId)
+  const { stages = [], transitions = [] } = useStageData(teamId)
   const { data: currentUser } = userApi.useGetUserMeQuery()
   const isPrivileged = usePrivileged(teamId ?? 0)
   const currentUserId = currentUser?.id ?? null
@@ -29,8 +29,10 @@ export function DropStageColumn({ stage, count, children }: DropStageColumnProps
         isPrivileged,
         isExecutor: sourceData.executorUserId === currentUserId,
         hasExecutor: sourceData.executorUserId != null,
+        isClosedStage:
+          stages.find((candidate) => candidate.id === sourceData.stageId)?.type === 'END',
       }).includes(stage.id),
-    [transitions, isPrivileged, currentUserId, stage.id],
+    [stages, transitions, isPrivileged, currentUserId, stage.id],
   )
 
   const { ref, isDropTarget } = useDroppable({

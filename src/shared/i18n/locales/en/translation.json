@@ -109,6 +109,8 @@
       "title": "Details",
       "stage": "Stage",
       "assignee": "Assignee",
+      "claim": "Take task",
+      "release": "Release",
       "deadline": "Deadline",
       "closed": "Closed",
       "grade": "Grade",

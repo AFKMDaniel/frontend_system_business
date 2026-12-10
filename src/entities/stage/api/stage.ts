@@ -10,6 +10,14 @@ import type {
   UpdateStageRenameSchema,
 } from '../model/stage'
 
+// TODO: normalize stages with createEntityAdapter (keyed by stage.id), like
+// teamMemberAdapter/taskAdapter:
+// - add entities/stage/lib/stage-adapter.ts (stageAdapter, selectAllStages, selectStageById)
+// - getStages transformResponse -> stageAdapter.setAll(...)
+// - useStageData/getStages consumers read from the normalized state instead of
+//   sorting and searching the raw StageListSchema array on every render
+// - task.stage can then reference the normalized stage instead of an embedded copy
+
 export const stageApi = rootApi.injectEndpoints({
   endpoints: (builder) => ({
     getStages: builder.query<StageListSchema, number>({
