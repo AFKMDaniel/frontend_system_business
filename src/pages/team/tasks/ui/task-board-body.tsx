@@ -50,8 +50,11 @@ export function TaskBoardBody({ params }: TaskBoardBodyProps) {
 
   return (
     <TaskStageDndProvider>
-      <ScrollArea type="always" className="mx-auto min-h-0 w-max max-w-full flex-1">
-        <div className="divide-border flex min-h-[var(--scroll-area-height,100dvh)] w-max items-stretch divide-x divide-dashed">
+      <ScrollArea
+        type="always"
+        className="mx-auto min-h-0 w-full flex-1 [&>[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:hidden [&>[data-slot=scroll-area-viewport]>div]:flex! [&>[data-slot=scroll-area-viewport]>div]:h-full"
+      >
+        <div className="divide-border flex w-max items-stretch divide-x divide-dashed">
           {stages.map((stage) => {
             const tasks = tasksByStage?.[stage.id] ?? []
             return (

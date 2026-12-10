@@ -7,6 +7,7 @@ import { usePrivileged, userApi } from '@/entities/user'
 import { useTeamId } from '@/shared/lib/use-team-id'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
+import { ScrollArea } from '@/shared/ui/scroll-area'
 
 import type { TaskDragData } from '../model/task-drag'
 
@@ -48,7 +49,7 @@ export function DropStageColumn({ stage, count, children }: DropStageColumnProps
     <section
       ref={ref}
       className={cn(
-        'flex w-72 shrink-0 flex-col gap-3 p-4 transition-colors',
+        'flex min-h-0 w-72 shrink-0 flex-col gap-3 overflow-hidden p-4 transition-colors',
         isDropTarget && 'bg-muted/50',
         isDisabled && 'opacity-40',
       )}
@@ -57,7 +58,14 @@ export function DropStageColumn({ stage, count, children }: DropStageColumnProps
         <h2 className="text-sm font-medium">{stage.name}</h2>
         <Badge variant="secondary">{count}</Badge>
       </header>
-      <div className="flex flex-col gap-3">{children}</div>
+      <ScrollArea
+        type="auto"
+        className="min-h-0 flex-1 [&:has(>[data-slot=scroll-area-scrollbar][data-orientation=vertical])_[data-slot=stage-column-content]]:pr-4"
+      >
+        <div data-slot="stage-column-content" className="flex flex-col gap-3">
+          {children}
+        </div>
+      </ScrollArea>
     </section>
   )
 }
