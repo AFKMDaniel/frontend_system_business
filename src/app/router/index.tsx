@@ -5,7 +5,7 @@ import { Providers } from '@/app/providers'
 import { HomeLayout } from '@/app/layouts/home-layout'
 import { TeamLayout } from '@/app/layouts/team-layout'
 import { ROUTES } from '@/shared/config'
-import { AuthGuard, GuestGuard } from './guards'
+import { AuthGuard, GuestGuard, TeamPrivilegedGuard } from './guards'
 import {
   ForbiddenPage,
   HomePage,
@@ -13,6 +13,7 @@ import {
   RegisterPage,
   TeamMeetingsPage,
   TeamMembersPage,
+  TeamProcessesPage,
   TeamTaskPage,
   TeamTasksPage,
 } from './lazy-pages'
@@ -65,6 +66,19 @@ export const router = createBrowserRouter([
           { path: ROUTES.teamTask, element: <TeamTaskPage /> },
           { path: ROUTES.teamMembers, element: <TeamMembersPage /> },
           { path: ROUTES.teamMeetings, element: <TeamMeetingsPage /> },
+          {
+            path: ROUTES.teamProcesses,
+            element: (
+              <TeamPrivilegedGuard>
+                <TeamProcessesPage />
+              </TeamPrivilegedGuard>
+            ),
+          },
+          { path: ROUTES.teamStages, element: <Navigate to=".." relative="path" replace /> },
+          {
+            path: ROUTES.teamTransitions,
+            element: <Navigate to=".." relative="path" replace />,
+          },
         ],
       },
       {

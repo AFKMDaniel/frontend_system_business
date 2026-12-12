@@ -1,5 +1,5 @@
-import { House, LogOut, User, UserPlus, type LucideIcon } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { House, LogOut, User, UserPlus } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { openDialog } from '@/shared/model'
 import { useAppDispatch } from '@/shared/lib/hooks'
@@ -20,22 +20,14 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
 
-export type HeaderTab = {
-  label: string
-  to: string
-  end?: boolean
-  icon: LucideIcon
-}
-
-export type HeaderSettingsTab = Pick<HeaderTab, 'label' | 'icon'>
+import { NavigationTab, type NavigationTabProps } from '@/app/layouts/navigation-tab'
 
 type HeaderProps = {
   title: string
-  tabs?: HeaderTab[]
-  settingsTabs?: HeaderSettingsTab[]
+  tabs?: NavigationTabProps[]
 }
 
-export function Header({ title, tabs, settingsTabs }: HeaderProps) {
+export function Header({ title, tabs }: HeaderProps) {
   const dispatch = useAppDispatch()
   const { t } = useTranslation()
   const { data: user } = userApi.useGetUserMeQuery()
@@ -106,42 +98,11 @@ export function Header({ title, tabs, settingsTabs }: HeaderProps) {
           aria-label={t('header.teamNavigation')}
           className="flex w-full flex-wrap items-center px-3 sm:px-6 lg:px-8"
         >
-          <HeaderLinks tabs={tabs} />
-          {settingsTabs?.map((tab) => (
-            <span key={tab.label} title={t('header.sectionUnavailable')}>
-              <Button
-                type="button"
-                disabled
-                variant="ghost"
-                aria-description={t('header.sectionUnavailable')}
-                className="text-muted-foreground h-10 gap-1.5 px-2 text-sm sm:gap-2 sm:px-2.5"
-              >
-                <tab.icon aria-hidden />
-                {tab.label}
-              </Button>
-            </span>
+          {tabs.map((tab) => (
+            <NavigationTab key={tab.to} {...tab} />
           ))}
         </nav>
       ) : null}
     </header>
   )
-}
-
-function HeaderLinks({ tabs }: { tabs: HeaderTab[] }) {
-  return tabs.map((tab) => (
-    <NavLink
-      key={tab.to}
-      to={tab.to}
-      end={tab.end}
-      className={({ isActive }) =>
-        cn(
-          'text-muted-foreground hover:text-foreground hover:bg-muted/60 focus-visible:outline-foreground flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2 text-sm font-medium transition-colors focus-visible:-outline-offset-2 sm:gap-2 sm:px-2.5',
-          isActive && 'border-foreground text-foreground',
-        )
-      }
-    >
-      <tab.icon aria-hidden className="size-4 shrink-0" />
-      {tab.label}
-    </NavLink>
-  ))
 }

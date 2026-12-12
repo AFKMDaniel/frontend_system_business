@@ -3,7 +3,7 @@ import { TEAM_ROLES } from '@/shared/config'
 import { useIsAdmin } from './use-is-admin'
 import { useTeamRole } from './use-team-role'
 
-export function usePrivileged(teamId: number | string): boolean {
+export function usePrivileged(teamId: number): boolean {
   const isAdmin = useIsAdmin()
   const teamRole = useTeamRole(teamId)
   return isAdmin || teamRole === TEAM_ROLES.manager

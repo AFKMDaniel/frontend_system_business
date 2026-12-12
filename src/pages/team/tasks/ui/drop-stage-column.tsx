@@ -1,7 +1,13 @@
 import { useMemo, type ReactNode } from 'react'
 import { useDroppable, useDragOperation } from '@dnd-kit/react'
 
-import { getAllowedStageIds, useStageData } from '@/entities/stage'
+import {
+  EMPTY_STAGE_STATE,
+  getAllowedStageIds,
+  makeSelectIncomingStageTransitions,
+  selectStageTypes,
+  stageApi,
+} from '@/entities/stage'
 import type { StageSchema } from '@/entities/stage'
 import { usePrivileged, userApi } from '@/entities/user'
 import { useTeamId } from '@/shared/lib/use-team-id'
@@ -21,10 +27,23 @@ type DropStageColumnProps = {
 export function DropStageColumn({ stage, count, children }: DropStageColumnProps) {
   const { t } = useTranslation()
   const teamId = useTeamId()
-  const { stages = [], transitions = [] } = useStageData(teamId)
-  const { data: currentUser } = userApi.useGetUserMeQuery()
+  const selectIncomingTransitions = useMemo(makeSelectIncomingStageTransitions, [])
+  const { stageTypes } = stageApi.useGetStagesQuery(teamId ?? 0, {
+    skip: teamId == null,
+    selectFromResult: ({ currentData }) => ({
+      stageTypes: selectStageTypes(currentData ?? EMPTY_STAGE_STATE),
+    }),
+  })
+  const { transitions } = stageApi.useGetStageTransitionsQuery(teamId ?? 0, {
+    skip: teamId == null,
+    selectFromResult: ({ currentData }) => ({
+      transitions: selectIncomingTransitions(currentData, stage.id),
+    }),
+  })
+  const { currentUserId } = userApi.useGetUserMeQuery(undefined, {
+    selectFromResult: ({ data }) => ({ currentUserId: data?.id ?? null }),
+  })
   const isPrivileged = usePrivileged(teamId ?? 0)
-  const currentUserId = currentUser?.id ?? null
 
   const isAllowed = useMemo(
     () => (sourceData: TaskDragData) =>
@@ -32,10 +51,9 @@ export function DropStageColumn({ stage, count, children }: DropStageColumnProps
         isPrivileged,
         isExecutor: sourceData.executorUserId === currentUserId,
         hasExecutor: sourceData.executorUserId != null,
-        isClosedStage:
-          stages.find((candidate) => candidate.id === sourceData.stageId)?.type === 'END',
+        isClosedStage: stageTypes[sourceData.stageId] === 'END',
       }).includes(stage.id),
-    [stages, transitions, isPrivileged, currentUserId, stage.id],
+    [stageTypes, transitions, isPrivileged, currentUserId, stage.id],
   )
 
   const { ref, isDropTarget } = useDroppable({

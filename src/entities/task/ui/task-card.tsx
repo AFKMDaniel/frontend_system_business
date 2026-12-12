@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { CalendarDays } from 'lucide-react'
 import { generatePath, Link } from 'react-router-dom'
 
-import type { StageType } from '@/entities/stage/@x/task'
+import { STAGE_ACCENT } from '@/entities/stage/@x/task'
 import { cn } from '@/shared/lib/utils'
 import { formatDate, useTranslation } from '@/shared/i18n'
 import { ROUTES } from '@/shared/config'
@@ -10,12 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Rating } from '@/shared/ui/rating'
 
 import type { TaskSchema } from '../model/task'
-
-const STAGE_ACCENT: Record<StageType, string> = {
-  OPEN: 'border-l-muted-foreground/40',
-  MIDDLE: 'border-l-primary',
-  END: 'border-l-emerald-500',
-}
 
 type TaskCardProps = {
   task: TaskSchema
@@ -40,7 +34,7 @@ export function TaskCard({ task, executor }: TaskCardProps) {
               teamId: String(task.team_id),
               taskId: String(task.id),
             })}
-            className="line-clamp-2 font-semibold break-words underline-offset-4 hover:underline focus-visible:underline"
+            className="line-clamp-2 font-semibold break-words underline-offset-2 hover:underline focus-visible:underline"
           >
             {task.title}
           </Link>

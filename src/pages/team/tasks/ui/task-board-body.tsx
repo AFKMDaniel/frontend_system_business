@@ -2,7 +2,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 
 import { selectTasksByStage, taskApi } from '@/entities/task'
 import type { TaskListParams } from '@/entities/task'
-import { useStageData } from '@/entities/stage'
+import { selectAllStages, stageApi } from '@/entities/stage'
 import { useTranslation } from '@/shared/i18n'
 import { useTeamId } from '@/shared/lib/use-team-id'
 import { ScrollArea } from '@/shared/ui/scroll-area'
@@ -19,7 +19,30 @@ export function TaskBoardBody({ params }: TaskBoardBodyProps) {
   const { t } = useTranslation()
   const teamId = useTeamId()
   const skip = teamId == null
-  const { stages, transitions, isLoading, isError } = useStageData(teamId)
+  const {
+    stages,
+    isLoading: isStagesLoading,
+    isError: isStagesError,
+  } = stageApi.useGetStagesQuery(teamId ?? 0, {
+    skip,
+    selectFromResult: ({ currentData, isLoading, isError }) => ({
+      stages: currentData ? selectAllStages(currentData) : undefined,
+      isLoading,
+      isError,
+    }),
+  })
+  const {
+    hasTransitions,
+    isLoading: isTransitionsLoading,
+    isError: isTransitionsError,
+  } = stageApi.useGetStageTransitionsQuery(teamId ?? 0, {
+    skip,
+    selectFromResult: ({ currentData, isLoading, isError }) => ({
+      hasTransitions: Boolean(currentData),
+      isLoading,
+      isError,
+    }),
+  })
 
   const {
     data: tasksByStage,
@@ -37,7 +60,7 @@ export function TaskBoardBody({ params }: TaskBoardBodyProps) {
     },
   )
 
-  if (isTasksLoading || isLoading) {
+  if (isTasksLoading || isStagesLoading || isTransitionsLoading) {
     return (
       <div className="flex min-h-0 flex-1 gap-3 overflow-hidden" aria-busy="true">
         {[1, 2, 3, 4].map((column) => (
@@ -53,7 +76,7 @@ export function TaskBoardBody({ params }: TaskBoardBodyProps) {
       </div>
     )
   }
-  if (isTasksError || isError || !stages || !transitions) {
+  if (isTasksError || isStagesError || isTransitionsError || !stages || !hasTransitions) {
     return <p className="text-destructive text-sm">{t('task.board.loadError')}</p>
   }
 

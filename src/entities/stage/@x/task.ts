@@ -4,3 +4,4 @@
  * (`@x`) instead of reaching into the stage slice internals.
  */
 export type { StageSchema, StageType } from '../model/stage'
+export { STAGE_ACCENT } from '../ui/stage-accent'

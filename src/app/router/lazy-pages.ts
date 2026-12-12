@@ -25,3 +25,6 @@ export const TeamTasksPage = lazy(() =>
 export const TeamTaskPage = lazy(() =>
   import('@/pages/team/task').then((module) => ({ default: module.TeamTaskPage })),
 )
+export const TeamProcessesPage = lazy(() =>
+  import('@/pages/team/processes').then((module) => ({ default: module.TeamProcessesPage })),
+)

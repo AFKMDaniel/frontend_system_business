@@ -1,4 +1,29 @@
-import type { StageTransition } from './stage'
+import { createSelector } from '@reduxjs/toolkit'
+import { shallowEqual } from 'react-redux'
+
+import type { StageTransition, StageTransitionsSchema } from '@/entities/stage/model/stage'
+
+const EMPTY_TRANSITIONS: StageTransition[] = []
+
+export const makeSelectOutgoingStageTransitions = () =>
+  createSelector(
+    [
+      (data: StageTransitionsSchema | undefined) => data?.transitions ?? EMPTY_TRANSITIONS,
+      (_data: StageTransitionsSchema | undefined, stageId: number) => stageId,
+    ],
+    (transitions, stageId) => transitions.filter((edge) => edge.from_stage_id === stageId),
+    { memoizeOptions: { resultEqualityCheck: shallowEqual } },
+  )
+
+export const makeSelectIncomingStageTransitions = () =>
+  createSelector(
+    [
+      (data: StageTransitionsSchema | undefined) => data?.transitions ?? EMPTY_TRANSITIONS,
+      (_data: StageTransitionsSchema | undefined, stageId: number) => stageId,
+    ],
+    (transitions, stageId) => transitions.filter((edge) => edge.to_stage_id === stageId),
+    { memoizeOptions: { resultEqualityCheck: shallowEqual } },
+  )
 
 export type StageTransitionAccess = {
   isPrivileged: boolean
@@ -23,6 +48,10 @@ export function getAllowedStageIds(
   }
 
   return transitions
-    .filter((transition) => transition.from_stage_id === currentStageId)
+    .filter(
+      (transition) =>
+        transition.from_stage_id === currentStageId &&
+        (access.isPrivileged || !transition.requires_privilege),
+    )
     .map((transition) => transition.to_stage_id)
 }

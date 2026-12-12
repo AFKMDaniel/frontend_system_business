@@ -13,4 +13,10 @@ export const dialogRegistry: DialogRegistry = {
       default: module.RichTextLinkDialog,
     })),
   ),
+  'stage-form': lazy(() =>
+    import('@/pages/team/processes').then((module) => ({ default: module.StageFormDialog })),
+  ),
+  'delete-stage': lazy(() =>
+    import('@/pages/team/processes').then((module) => ({ default: module.DeleteStageDialog })),
+  ),
 }

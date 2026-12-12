@@ -32,6 +32,11 @@ export interface UpdateStageRenameSchema {
   name: string
 }
 
+export interface StageOrderSchema {
+  expected_stage_ids: number[]
+  stage_ids: number[]
+}
+
 export interface TransitionReplaceRequest {
   transitions: StageTransition[]
 }

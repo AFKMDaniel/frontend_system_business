@@ -1,0 +1,5 @@
+export { TeamProcessesPage } from '@/pages/team/processes/ui/team-processes-page'
+export { StageFormDialog } from '@/pages/team/processes/ui/stage-form-dialog'
+export type { StageFormDialogProps } from '@/pages/team/processes/ui/stage-form-dialog'
+export { DeleteStageDialog } from '@/pages/team/processes/ui/delete-stage-dialog'
+export type { DeleteStageDialogProps } from '@/pages/team/processes/ui/delete-stage-dialog'

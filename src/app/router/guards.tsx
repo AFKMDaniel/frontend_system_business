@@ -5,8 +5,9 @@ import { Loader2 } from 'lucide-react'
 
 import { useAppSelector } from '@/shared/lib/hooks'
 import { selectAccessToken, selectAuthReady } from '@/shared/auth'
-import { userApi } from '@/entities/user'
+import { usePrivileged, userApi } from '@/entities/user'
 import { ROUTES } from '@/shared/config'
+import { useTeamId } from '@/shared/lib/use-team-id'
 
 type GuardProps = {
   children: ReactNode
@@ -72,4 +73,18 @@ export function AuthGuard({
   }
 
   return <>{children}</>
+}
+
+export function TeamPrivilegedGuard({ children }: GuardProps) {
+  const teamId = useTeamId()
+  const { isLoading } = userApi.useGetUserMeQuery()
+  const isPrivileged = usePrivileged(teamId ?? 0)
+
+  if (isLoading) return <RouteLoader />
+
+  return isPrivileged && teamId !== null && Number.isSafeInteger(teamId) && teamId > 0 ? (
+    <>{children}</>
+  ) : (
+    <Navigate to={ROUTES.forbidden} replace />
+  )
 }

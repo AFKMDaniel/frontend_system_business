@@ -1,7 +1,6 @@
-import { useMemo } from 'react'
 import { useDraggable } from '@dnd-kit/react'
 
-import { getAllowedStageIds, useStageData } from '@/entities/stage'
+import { getAllowedStageIds, stageApi } from '@/entities/stage'
 import { TaskCard } from '@/entities/task'
 import type { TaskSchema } from '@/entities/task'
 import { ExecutorInfo } from '@/entities/team'
@@ -15,27 +14,25 @@ type DraggableTaskCardProps = {
 
 export function DraggableTaskCard({ task }: DraggableTaskCardProps) {
   const teamId = useTeamId()
-  const { transitions = [] } = useStageData(teamId)
-  const { data: currentUser } = userApi.useGetUserMeQuery()
+  const { currentUserId } = userApi.useGetUserMeQuery(undefined, {
+    selectFromResult: ({ data }) => ({ currentUserId: data?.id }),
+  })
   const isPrivileged = usePrivileged(teamId ?? 0)
 
-  const isMovable = useMemo(
-    () =>
-      getAllowedStageIds(task.stage.id, transitions, {
-        isPrivileged,
-        isExecutor: task.executor_user_id === currentUser?.id,
-        hasExecutor: task.executor_user_id != null,
-        isClosedStage: task.stage.type === 'END',
-      }).length > 0,
-    [
-      task.stage.id,
-      task.stage.type,
-      task.executor_user_id,
-      transitions,
-      isPrivileged,
-      currentUser?.id,
-    ],
-  )
+  const { isMovable } = stageApi.useGetStageTransitionsQuery(teamId ?? 0, {
+    skip: teamId == null,
+    selectFromResult: ({ currentData }) => ({
+      isMovable: Boolean(
+        currentData &&
+        getAllowedStageIds(task.stage.id, currentData.transitions, {
+          isPrivileged,
+          isExecutor: task.executor_user_id === currentUserId,
+          hasExecutor: task.executor_user_id != null,
+          isClosedStage: task.stage.type === 'END',
+        }).length > 0,
+      ),
+    }),
+  })
 
   const { ref, isDragging } = useDraggable({
     id: task.id,
@@ -45,10 +42,7 @@ export function DraggableTaskCard({ task }: DraggableTaskCardProps) {
 
   return (
     <div ref={ref} className={cn(isMovable && 'cursor-grab', isDragging && 'opacity-60')}>
-      <TaskCard
-        task={task}
-        executor={<ExecutorInfo email={task.executor?.email ?? null} />}
-      />
+      <TaskCard task={task} executor={<ExecutorInfo email={task.executor?.email ?? null} />} />
     </div>
   )
 }

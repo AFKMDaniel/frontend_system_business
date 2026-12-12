@@ -5,6 +5,7 @@ import type { FunctionComponent } from 'react'
 
 import type { GradeTaskDialogProps } from '@/features/task/grade-task'
 import type { JoinTeamDialogProps } from '@/features/team/join-team'
+import type { DeleteStageDialogProps, StageFormDialogProps } from '@/pages/team/processes'
 import type { RichTextLinkDialogProps } from '@/shared/ui/rich-text-link-dialog'
 
 declare global {
@@ -12,6 +13,8 @@ declare global {
     'join-team': JoinTeamDialogProps
     'grade-task': GradeTaskDialogProps
     'rich-text-link': RichTextLinkDialogProps
+    'stage-form': StageFormDialogProps
+    'delete-stage': DeleteStageDialogProps
   }
 
   type DialogId = keyof DialogPropsMap

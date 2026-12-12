@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
 
 import { getRoleLabel } from '../lib/get-role-label'
 import { userApi } from '../api/user'
+import { cn } from '@/shared/lib/utils'
 
 export function UserInfo() {
   const { t } = useTranslation()
@@ -33,7 +34,7 @@ export function UserInfo() {
         <p className="text-sm font-semibold break-all">{user.email}</p>
         <div className="flex flex-wrap items-center gap-1.5">
           {user.roles.map((role) => (
-            <span key={role.name} className="text-muted-foreground text-xs">
+            <span key={role.name} className={cn("text-muted-foreground text-xs", role.name === 'admin' && 'text-warning')}>
               {getRoleLabel(t, role.name)}
             </span>
           ))}

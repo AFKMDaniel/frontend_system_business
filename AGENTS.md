@@ -55,6 +55,7 @@ Frontend for a business-management system (teams, tasks, meetings, calendar, com
 
 ## Conventions
 
+- Group hook calls in components and custom hooks by type or responsibility (localization, Redux, queries, mutations, forms, `useState`, `useRef`, `useMemo`, effects). Separate different groups with a blank line; keep calls of the same type together when dependencies allow. Also separate hook groups from derived values and event handlers with a blank line.
 - File names and the components they export must match: a component file's name (kebab-case) must correspond to its main exported component (PascalCase), e.g. `task-list-body.tsx` exports `TaskListBody`. `index.tsx` is reserved as a folder entry/barrel (public API), not a component file.
 - Import alias: `@/*` → `./src/*` (configured in `tsconfig.app.json` + `vite.config.ts`).
 - Use `cn()` from `@/shared/lib/utils` for any component that merges Tailwind classes.

@@ -30,6 +30,7 @@ export const API_ENDPOINTS = {
     stageDelete: (teamId: number, stageId: number) =>
       `/teams/${teamId}/stage/delete-stage/${stageId}`,
     stageTransitions: (teamId: number) => `/teams/${teamId}/stage/transitions`,
+    stageOrder: (teamId: number) => `/teams/${teamId}/stage/order`,
     tasks: (teamId: number) => `/teams/${teamId}/tasks`,
     task: (teamId: number, taskId: number) => `/teams/${teamId}/tasks/${taskId}`,
     taskAvgGrade: (teamId: number) => `/teams/${teamId}/tasks/avg_grade`,

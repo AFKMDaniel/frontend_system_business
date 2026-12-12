@@ -1,31 +1,26 @@
+import type { EntityState } from '@reduxjs/toolkit'
+
 import { rootApi } from '@/shared/api'
 import { API_ENDPOINTS } from '@/shared/config'
+
+import { stageAdapter } from '@/entities/stage/model/stage-adapter'
 
 import type {
   StageCreateSchema,
   StageListSchema,
+  StageOrderSchema,
   StageSchema,
   StageTransitionsSchema,
   TransitionReplaceRequest,
   UpdateStageRenameSchema,
 } from '../model/stage'
 
-// TODO: normalize stages with createEntityAdapter (keyed by stage.id), like
-// teamMemberAdapter/taskAdapter:
-// - add entities/stage/lib/stage-adapter.ts (stageAdapter, selectAllStages, selectStageById)
-// - getStages transformResponse -> stageAdapter.setAll(...)
-// - useStageData/getStages consumers read from the normalized state instead of
-//   sorting and searching the raw StageListSchema array on every render
-// - task.stage can then reference the normalized stage instead of an embedded copy
-
 export const stageApi = rootApi.injectEndpoints({
   endpoints: (builder) => ({
-    getStages: builder.query<StageListSchema, number>({
+    getStages: builder.query<EntityState<StageSchema, number>, number>({
       query: (teamId) => API_ENDPOINTS.teams.stages(teamId),
-      transformResponse: (response: StageListSchema): StageListSchema => ({
-        ...response,
-        stages: [...response.stages].sort((a, b) => a.position - b.position),
-      }),
+      transformResponse: (response: StageListSchema) =>
+        stageAdapter.setAll(stageAdapter.getInitialState(), response.stages),
       providesTags: ['Stage'],
     }),
     getStageTransitions: builder.query<StageTransitionsSchema, number>({
@@ -49,7 +44,18 @@ export const stageApi = rootApi.injectEndpoints({
         method: 'PATCH',
         body,
       }),
-      invalidatesTags: ['Stage'],
+      invalidatesTags: ['Stage', 'Task'],
+    }),
+    replaceStageOrder: builder.mutation<
+      StageListSchema,
+      { teamId: number; body: StageOrderSchema }
+    >({
+      query: ({ teamId, body }) => ({
+        url: API_ENDPOINTS.teams.stageOrder(teamId),
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: ['Stage', 'Task'],
     }),
     deleteStage: builder.mutation<void, { teamId: number; stageId: number }>({
       query: ({ teamId, stageId }) => ({

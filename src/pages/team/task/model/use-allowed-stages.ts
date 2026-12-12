@@ -1,6 +1,14 @@
 import { useMemo } from 'react'
+import { createSelector } from '@reduxjs/toolkit'
+import type { EntityState } from '@reduxjs/toolkit'
+import { shallowEqual } from 'react-redux'
 
-import { getAllowedStageIds, stageApi } from '@/entities/stage'
+import {
+  getAllowedStageIds,
+  makeSelectOutgoingStageTransitions,
+  selectStageById,
+  stageApi,
+} from '@/entities/stage'
 import type { StageSchema } from '@/entities/stage'
 import { usePrivileged, userApi } from '@/entities/user'
 
@@ -11,29 +19,51 @@ export function useAllowedStages(
 ): StageSchema[] {
   const skip = teamId == null
 
-  const { data: stages } = stageApi.useGetStagesQuery(teamId ?? 0, { skip })
-  const { data: transitions } = stageApi.useGetStageTransitionsQuery(teamId ?? 0, { skip })
-  const { data: currentUser } = userApi.useGetUserMeQuery()
+  const selectOutgoingTransitions = useMemo(makeSelectOutgoingStageTransitions, [])
+  const { transitions } = stageApi.useGetStageTransitionsQuery(teamId ?? 0, {
+    skip,
+    selectFromResult: ({ currentData }) => ({
+      transitions: selectOutgoingTransitions(currentData, currentStageId),
+    }),
+  })
+  const { currentUserId } = userApi.useGetUserMeQuery(undefined, {
+    selectFromResult: ({ data }) => ({ currentUserId: data?.id }),
+  })
   const isPrivileged = usePrivileged(teamId ?? 0)
-  const isExecutor = executorUserId != null && executorUserId === (currentUser?.id ?? null)
+  const isExecutor = executorUserId != null && executorUserId === currentUserId
   const hasExecutor = executorUserId != null
 
-  return useMemo(() => {
-    if (!stages || !transitions) {
-      return []
-    }
+  const selectAllowedStages = useMemo(
+    () =>
+      createSelector(
+        [(stages: EntityState<StageSchema, number> | undefined) => stages],
+        (stages): StageSchema[] => {
+          if (!stages) return []
 
-    const currentStage = stages.stages.find((stage) => stage.id === currentStageId)
+          const currentStage = selectStageById(stages, currentStageId)
 
-    const allowedStageIds = getAllowedStageIds(currentStageId, transitions.transitions, {
-      isPrivileged,
-      isExecutor,
-      hasExecutor,
-      isClosedStage: currentStage?.type === 'END',
-    })
+          const allowedStageIds = getAllowedStageIds(currentStageId, transitions, {
+            isPrivileged,
+            isExecutor,
+            hasExecutor,
+            isClosedStage: currentStage?.type === 'END',
+          })
 
-    return allowedStageIds
-      .map((stageId) => stages.stages.find((stage) => stage.id === stageId))
-      .filter((stage): stage is StageSchema => stage != null)
-  }, [currentStageId, stages, transitions, isPrivileged, isExecutor, hasExecutor])
+          return allowedStageIds
+            .map((stageId) => selectStageById(stages, stageId))
+            .filter((stage): stage is StageSchema => stage != null)
+        },
+        { memoizeOptions: { resultEqualityCheck: shallowEqual } },
+      ),
+    [currentStageId, transitions, isPrivileged, isExecutor, hasExecutor],
+  )
+
+  const { allowedStages } = stageApi.useGetStagesQuery(teamId ?? 0, {
+    skip,
+    selectFromResult: ({ currentData }) => ({
+      allowedStages: selectAllowedStages(currentData),
+    }),
+  })
+
+  return allowedStages
 }
