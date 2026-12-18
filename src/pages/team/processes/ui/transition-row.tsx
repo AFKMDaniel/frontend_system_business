@@ -35,7 +35,7 @@ export function TransitionRow({
       <Card
         size="sm"
         className={cn(
-          'border-l-2 py-1.5 shadow-xs transition-shadow hover:shadow-sm',
+          'border-l-2 py-1.5 transition-shadow hover:shadow-sm',
           STAGE_ACCENT[stage.type],
         )}
       >

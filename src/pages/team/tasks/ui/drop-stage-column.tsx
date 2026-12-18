@@ -1,5 +1,6 @@
-import { useMemo, type ReactNode } from 'react'
-import { useDroppable, useDragOperation } from '@dnd-kit/react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { useDragDropMonitor, useDroppable } from '@dnd-kit/react'
+import { CircleCheck, CircleDashed, CircleDot } from 'lucide-react'
 
 import {
   EMPTY_STAGE_STATE,
@@ -17,6 +18,12 @@ import { Badge } from '@/shared/ui/badge'
 import { ScrollArea } from '@/shared/ui/scroll-area'
 
 import type { TaskDragData } from '../model/task-drag'
+
+const stageIndicators = {
+  OPEN: { Icon: CircleDashed, color: 'text-muted-foreground' },
+  MIDDLE: { Icon: CircleDot, color: 'text-primary' },
+  END: { Icon: CircleCheck, color: 'text-success' },
+}
 
 type DropStageColumnProps = {
   stage: StageSchema
@@ -46,13 +53,14 @@ export function DropStageColumn({ stage, count, children }: DropStageColumnProps
   const isPrivileged = usePrivileged(teamId ?? 0)
 
   const isAllowed = useMemo(
-    () => (sourceData: TaskDragData) =>
-      getAllowedStageIds(sourceData.stageId, transitions, {
-        isPrivileged,
-        isExecutor: sourceData.executorUserId === currentUserId,
-        hasExecutor: sourceData.executorUserId != null,
-        isClosedStage: stageTypes[sourceData.stageId] === 'END',
-      }).includes(stage.id),
+    () =>
+      ({ task }: TaskDragData) =>
+        getAllowedStageIds(task.stage.id, transitions, {
+          isPrivileged,
+          isExecutor: task.executor_user_id === currentUserId,
+          hasExecutor: task.executor_user_id != null,
+          isClosedStage: stageTypes[task.stage.id] === 'END',
+        }).includes(stage.id),
     [stageTypes, transitions, isPrivileged, currentUserId, stage.id],
   )
 
@@ -61,22 +69,34 @@ export function DropStageColumn({ stage, count, children }: DropStageColumnProps
     accept: (source) => isAllowed(source.data as TaskDragData),
   })
 
-  const { source } = useDragOperation()
-  const acceptsSource = source != null && isAllowed(source.data as TaskDragData)
-  const isDisabled = source != null && !acceptsSource
+  const [activeDrag, setActiveDrag] = useState<TaskDragData | null>(null)
+
+  useDragDropMonitor<TaskDragData>({
+    onDragStart({ operation }) {
+      setActiveDrag(operation.source?.data ?? null)
+    },
+    onDragEnd() {
+      setActiveDrag(null)
+    },
+  })
+
+  const { Icon, color } = stageIndicators[stage.type]
 
   return (
     <section
       ref={ref}
       className={cn(
-        'bg-muted/50 flex min-h-0 w-64 shrink-0 grow flex-col gap-3 overflow-hidden border p-3 transition-colors sm:w-68',
-        isDropTarget && 'border-primary bg-primary/10',
-        isDisabled && 'opacity-40',
+        'bg-panel flex min-h-0 w-64 shrink-0 grow flex-col gap-3 overflow-hidden border p-3 transition-colors sm:w-68',
+        activeDrag && isDropTarget && 'border-primary bg-primary/10',
+        activeDrag && !isAllowed(activeDrag) && 'opacity-40',
       )}
     >
-      <header className="flex items-center justify-between gap-2">
-        <h2 className="min-w-0 text-sm font-semibold break-words">{stage.name}</h2>
-        <Badge variant="secondary">{count}</Badge>
+      <header className="flex items-center gap-2">
+        <Icon aria-hidden="true" className={cn('size-4 shrink-0', color)} />
+        <h2 className="min-w-0 flex-1 text-sm font-semibold break-words">{stage.name}</h2>
+        <Badge variant="outline" className="min-w-6 px-1.5 tabular-nums">
+          {count}
+        </Badge>
       </header>
       <ScrollArea
         type="auto"
@@ -85,7 +105,7 @@ export function DropStageColumn({ stage, count, children }: DropStageColumnProps
         <div data-slot="stage-column-content" className="flex flex-col gap-2.5 p-px">
           {children}
           {count === 0 && (
-            <p className="text-muted-foreground border border-dashed px-3 py-5 text-center text-xs">
+            <p className="text-muted-foreground px-3 py-5 text-center text-xs">
               {t('task.board.emptyColumn')}
             </p>
           )}

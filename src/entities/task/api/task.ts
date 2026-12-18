@@ -4,7 +4,6 @@ import { rootApi } from '@/shared/api'
 import { API_ENDPOINTS } from '@/shared/config'
 
 import { taskAdapter } from '../lib/task-adapter'
-import type { StageSchema } from '@/entities/stage/@x/task'
 
 import type {
   OutAVGGradeTaskSchema,
@@ -79,7 +78,7 @@ export const taskApi = rootApi.injectEndpoints({
     }),
     updateTaskStage: builder.mutation<
       TaskSchema,
-      { teamId: number; taskId: number; body: UpdateTaskStageSchema; stage?: StageSchema }
+      { teamId: number; taskId: number; body: UpdateTaskStageSchema }
     >({
       query: ({ teamId, taskId, body }) => ({
         url: API_ENDPOINTS.teams.taskUpdateStage(teamId, taskId),
@@ -87,22 +86,6 @@ export const taskApi = rootApi.injectEndpoints({
         body,
       }),
       invalidatesTags: ['Task'],
-      async onQueryStarted({ teamId, taskId, stage }, { dispatch, queryFulfilled }) {
-        if (!stage) return
-
-        const patch = dispatch(
-          taskApi.util.updateQueryData('getTasks', { teamId }, (draft) => {
-            const task = draft.entities[taskId]
-            if (task) task.stage = stage
-          }),
-        )
-
-        try {
-          await queryFulfilled
-        } catch {
-          patch?.undo()
-        }
-      },
     }),
     deleteTask: builder.mutation<void, { teamId: number; taskId: number }>({
       query: ({ teamId, taskId }) => ({

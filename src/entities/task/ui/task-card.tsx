@@ -23,7 +23,7 @@ export function TaskCard({ task, executor }: TaskCardProps) {
     <Card
       size="sm"
       className={cn(
-        'focus-within:ring-ring gap-2 border-l-2 shadow-xs transition-shadow hover:shadow-sm',
+        'focus-within:ring-ring gap-2 border-l-2 transition-shadow hover:shadow-sm',
         STAGE_ACCENT[task.stage.type],
       )}
     >
@@ -42,8 +42,8 @@ export function TaskCard({ task, executor }: TaskCardProps) {
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
-            <CalendarDays className="size-3.5 shrink-0" />
+          <span className="text-foreground/80 flex min-w-0 items-center gap-1.5 text-xs">
+            <CalendarDays className="text-muted-foreground size-3.5 shrink-0" />
             <span>
               {t('task.due')} {formatDate(new Date(task.deadline), 'd MMM yyyy')}
             </span>

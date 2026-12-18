@@ -1,13 +1,12 @@
 import { House, LogOut, User, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { openDialog } from '@/shared/model'
-import { useAppDispatch } from '@/shared/lib/hooks'
 import { userApi } from '@/entities/user'
 import { useLogoutMutation } from '@/shared/auth'
 import { LanguageMenuItems } from '@/features/language'
 import { ThemeMenuItems } from '@/features/theme'
 import { useTranslation } from '@/shared/i18n'
+import { useDialogs } from '@/shared/lib/dialog'
 import { cn } from '@/shared/lib/utils'
 import { ROUTES } from '@/shared/config'
 import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
@@ -28,8 +27,8 @@ type HeaderProps = {
 }
 
 export function Header({ title, tabs }: HeaderProps) {
-  const dispatch = useAppDispatch()
   const { t } = useTranslation()
+  const { openDialog } = useDialogs()
   const { data: user } = userApi.useGetUserMeQuery()
   const [logout] = useLogoutMutation()
 
@@ -37,8 +36,8 @@ export function Header({ title, tabs }: HeaderProps) {
     <header className="bg-background sticky top-0 z-40 shrink-0 border-b">
       <div
         className={cn(
-          'flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8',
-          tabs && 'bg-muted/50 border-b',
+          'bg-panel flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8',
+          tabs && 'border-b',
         )}
       >
         <div className="flex min-w-0 items-center gap-3">
@@ -76,7 +75,7 @@ export function Header({ title, tabs }: HeaderProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-fit">
-              <DropdownMenuItem onSelect={() => dispatch(openDialog({ id: 'join-team' }))}>
+              <DropdownMenuItem onSelect={() => openDialog('join-team')}>
                 <UserPlus />
                 {t('header.joinTeam')}
               </DropdownMenuItem>

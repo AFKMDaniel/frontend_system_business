@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
-import { DragDropProvider } from '@dnd-kit/react'
-import { Feedback } from '@dnd-kit/dom'
+import { DragDropProvider, DragOverlay } from '@dnd-kit/react'
+
+import type { TaskDragData } from '@/pages/team/tasks/model/task-drag'
+import { TaskCard } from '@/entities/task'
+import { ExecutorInfo } from '@/entities/team'
 
 import { useTaskStageDrop } from '../model/use-task-stage-drop'
 
@@ -12,11 +15,19 @@ export function TaskStageDndProvider({ children }: TaskStageDndProviderProps) {
   const { handleDragEnd } = useTaskStageDrop()
 
   return (
-    <DragDropProvider
-      plugins={(defaults) => [...defaults, Feedback.configure({ dropAnimation: null })]}
-      onDragEnd={handleDragEnd}
-    >
+    <DragDropProvider onDragEnd={handleDragEnd}>
       {children}
+      <DragOverlay>
+        {({ data }) => {
+          const { task } = data as TaskDragData
+          return (
+            <TaskCard
+              task={task}
+              executor={<ExecutorInfo email={task.executor?.email ?? null} />}
+            />
+          )
+        }}
+      </DragOverlay>
     </DragDropProvider>
   )
 }

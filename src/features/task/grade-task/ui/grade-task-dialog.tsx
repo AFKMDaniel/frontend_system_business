@@ -1,22 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { useForm } from 'react-hook-form'
 import { number, object } from 'yup'
 
-import { closeDialog } from '@/shared/model'
-import { useAppDispatch, useFormWithErrorHandling } from '@/shared/lib/hooks'
-import { taskApi } from '@/entities/task'
 import type { GradeTask } from '@/entities/task'
 import { i18n, useTranslation } from '@/shared/i18n'
+import type { AskDialogControls } from '@/shared/lib/dialog'
 import { Button } from '@/shared/ui/button'
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { Field, FieldError, FieldLabel } from '@/shared/ui/field'
 import { FormRating } from '@/shared/ui/form'
 
-import type { GradeTaskDialogProps } from './model/grade-task'
-
-export type { GradeTaskDialogProps } from './model/grade-task'
-
 const gradeSchema = object({
   grade: number()
+    .integer(() => i18n.t('task.gradeDialog.errors.gradeRange'))
     .min(1, () => i18n.t('task.gradeDialog.errors.gradeRange'))
     .max(5, () => i18n.t('task.gradeDialog.errors.gradeRange'))
     .required(() => i18n.t('task.gradeDialog.errors.gradeRequired')),
@@ -24,27 +20,20 @@ const gradeSchema = object({
 
 type GradeTaskFormValues = { grade: number }
 
-export function GradeTaskDialog({ teamId, taskId, stageId }: GradeTaskDialogProps) {
-  const dispatch = useAppDispatch()
+export function GradeTaskDialog({ confirm }: AskDialogControls<{ grade: GradeTask }>) {
   const { t } = useTranslation()
-  const [updateTaskStage, { isLoading }] = taskApi.useUpdateTaskStageMutation()
+
   const {
     control,
     handleSubmit,
     formState: { errors },
-  } = useFormWithErrorHandling<GradeTaskFormValues>({
+  } = useForm<GradeTaskFormValues>({
     resolver: yupResolver(gradeSchema),
     defaultValues: { grade: 0 },
-    fallback: t('task.gradeDialog.errors.failed'),
   })
 
-  const onSubmit = handleSubmit(async ({ grade }) => {
-    await updateTaskStage({
-      teamId,
-      taskId,
-      body: { stage_id: stageId, grade: grade as GradeTask },
-    }).unwrap()
-    dispatch(closeDialog())
+  const onSubmit = handleSubmit(({ grade }) => {
+    confirm({ grade: grade as GradeTask })
   })
 
   return (
@@ -61,8 +50,8 @@ export function GradeTaskDialog({ teamId, taskId, stageId }: GradeTaskDialogProp
         </Field>
       </form>
       <DialogFooter>
-        <Button form="grade-task-form" type="submit" disabled={isLoading}>
-          {isLoading ? t('task.gradeDialog.submitting') : t('task.gradeDialog.submit')}
+        <Button form="grade-task-form" type="submit">
+          {t('task.gradeDialog.submit')}
         </Button>
       </DialogFooter>
     </>

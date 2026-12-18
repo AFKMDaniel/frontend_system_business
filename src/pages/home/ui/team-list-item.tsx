@@ -24,7 +24,7 @@ export function TeamListItem({ membership }: TeamListItemProps) {
 
   return (
     <li>
-      <div className="bg-card hover:border-primary/40 focus-within:border-ring flex items-center gap-2 border p-2 shadow-xs transition-colors">
+      <div className="bg-card hover:border-primary/40 focus-within:border-ring flex items-center gap-2 border p-2 transition-colors">
         <NavLink
           to={generatePath(ROUTES.team, { teamId: String(membership.team.id) })}
           className="group flex min-w-0 flex-1 items-center gap-4 p-2"
@@ -61,7 +61,7 @@ export function TeamListItem({ membership }: TeamListItemProps) {
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="bg-muted/40 mt-2 flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
+          <div className="bg-panel mt-2 flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
             <p className="text-muted-foreground text-xs font-medium">{t('home.avgGrade')}</p>
             {avgGrade.isLoading ? (
               <Loader2 className="text-muted-foreground size-4 animate-spin" />

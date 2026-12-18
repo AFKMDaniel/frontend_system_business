@@ -66,7 +66,7 @@ export function TaskBoardBody({ params }: TaskBoardBodyProps) {
         {[1, 2, 3, 4].map((column) => (
           <div
             key={column}
-            className="bg-muted/50 flex w-64 shrink-0 grow flex-col gap-3 border p-3 sm:w-68"
+            className="bg-panel flex w-64 shrink-0 grow flex-col gap-3 border p-3 sm:w-68"
           >
             <Skeleton className="h-5 w-24" />
             <Skeleton className="h-20 w-full" />
@@ -83,16 +83,16 @@ export function TaskBoardBody({ params }: TaskBoardBodyProps) {
   return (
     <TaskStageDndProvider>
       <ScrollArea
-        type="always"
-        className="mx-auto min-h-0 w-full flex-1 [&>[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:hidden [&>[data-slot=scroll-area-viewport]>div]:flex! [&>[data-slot=scroll-area-viewport]>div]:h-full"
+        type="auto"
+        className="mx-auto min-h-0 w-full flex-1 [&>[data-slot=scroll-area-scrollbar][data-orientation=horizontal]]:py-[3px] [&>[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:hidden [&>[data-slot=scroll-area-viewport]>div]:flex! [&>[data-slot=scroll-area-viewport]>div]:h-full"
       >
         <div className="flex w-max min-w-full items-stretch gap-3 pb-3">
           {stages.map((stage) => {
             const tasks = tasksByStage?.[stage.id] ?? []
             return (
               <DropStageColumn key={stage.id} stage={stage} count={tasks.length}>
-                {tasks.map((task) => (
-                  <DraggableTaskCard key={task.id} task={task} />
+                {tasks.map((task, index) => (
+                  <DraggableTaskCard key={task.id} task={task} index={index} />
                 ))}
               </DropStageColumn>
             )

@@ -109,7 +109,7 @@ export function StageTransitionsEditor({ teamId }: StageTransitionsEditorProps) 
   return (
     <section
       aria-label={t('transitionEditor.title')}
-      className="bg-muted/50 flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden border p-3"
+      className="bg-panel flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden border p-3"
     >
       {source ? (
         <>

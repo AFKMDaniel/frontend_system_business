@@ -71,9 +71,11 @@ export function StageRow({
       <Card
         ref={movable && sorting ? handleRef : undefined}
         size="sm"
-        aria-label={sorting && movable ? t('stageEditor.moveStage', { name: stage.name }) : undefined}
+        aria-label={
+          sorting && movable ? t('stageEditor.moveStage', { name: stage.name }) : undefined
+        }
         className={cn(
-          'relative gap-2 border-l-2 shadow-xs transition-shadow hover:shadow-sm',
+          'relative gap-2 border-l-2 transition-shadow hover:shadow-sm',
           STAGE_ACCENT[stage.type],
           canMove && 'cursor-grab touch-none select-none active:cursor-grabbing',
         )}
@@ -84,7 +86,10 @@ export function StageRow({
             {sorting && movable ? (
               <span
                 aria-hidden
-                className={cn('inline-flex size-7 items-center justify-center', !canMove && 'opacity-50')}
+                className={cn(
+                  'inline-flex size-7 items-center justify-center',
+                  !canMove && 'opacity-50',
+                )}
               >
                 <GripVertical className="size-4" />
               </span>

@@ -5,7 +5,7 @@ import { Provider } from 'react-redux'
 import { Toaster } from '@/shared/ui/sonner'
 
 import { AuthProvider } from './auth-provider'
-import { DialogHost } from './dialog/dialog-host'
+import { DialogProvider } from './dialog/dialog-provider'
 import { store } from './store'
 
 export function Providers({ children }: PropsWithChildren) {
@@ -19,8 +19,7 @@ export function Providers({ children }: PropsWithChildren) {
         disableTransitionOnChange
       >
         <AuthProvider />
-        {children}
-        <DialogHost />
+        <DialogProvider>{children}</DialogProvider>
         <Toaster />
       </ThemeProvider>
     </Provider>

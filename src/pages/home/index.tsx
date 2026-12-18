@@ -1,20 +1,19 @@
 import { Loader2, Users } from 'lucide-react'
 
-import { useAppDispatch } from '@/shared/lib/hooks'
-import { openDialog } from '@/shared/model'
 import { UserInfo, userApi } from '@/entities/user'
 import { useTranslation } from '@/shared/i18n'
+import { useDialogs } from '@/shared/lib/dialog'
 import { Button } from '@/shared/ui/button'
 
 import { TeamListItem } from './ui/team-list-item'
 
 export function HomePage() {
-  const dispatch = useAppDispatch()
   const { t } = useTranslation()
+  const { openDialog } = useDialogs()
   const { data: user, isLoading, isError } = userApi.useGetUserMeQuery()
   const teams = user?.teams ?? []
 
-  const openJoinTeamDialog = () => dispatch(openDialog({ id: 'join-team' }))
+  const openJoinTeamDialog = () => openDialog('join-team')
 
   return (
     <div className="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">

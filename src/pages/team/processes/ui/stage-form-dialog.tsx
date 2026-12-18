@@ -1,15 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Loader2 } from 'lucide-react'
 import { useWatch } from 'react-hook-form'
-import { useStore } from 'react-redux'
 import { toast } from 'sonner'
 import { object, string } from 'yup'
 
 import { stageApi } from '@/entities/stage'
 import type { StageSchema } from '@/entities/stage'
 import { i18n, useTranslation } from '@/shared/i18n'
-import { useAppDispatch, useFormWithErrorHandling } from '@/shared/lib/hooks'
-import { closeDialog, selectDialogContent } from '@/shared/model'
+import type { OpenDialogControls } from '@/shared/lib/dialog'
+import { useFormWithErrorHandling } from '@/shared/lib/hooks'
 import { Button } from '@/shared/ui/button'
 import {
   DialogClose,
@@ -34,11 +33,8 @@ export type StageFormDialogProps = {
   stage?: Pick<StageSchema, 'id' | 'name'>
 }
 
-export function StageFormDialog({ teamId, stage }: StageFormDialogProps) {
+export function StageFormDialog({ teamId, stage, close }: StageFormDialogProps & OpenDialogControls) {
   const { t } = useTranslation()
-
-  const dispatch = useAppDispatch()
-  const store = useStore<RootState>()
 
   const [createStage] = stageApi.useCreateStageMutation()
   const [updateStage] = stageApi.useUpdateStageMutation()
@@ -47,7 +43,6 @@ export function StageFormDialog({ teamId, stage }: StageFormDialogProps) {
     control,
     handleSubmit,
     formState: { isDirty, isSubmitting },
-    reset,
   } = useFormWithErrorHandling<StageFormValues>({
     resolver: yupResolver(stageFormSchema),
     defaultValues: { name: stage?.name ?? '' },
@@ -57,7 +52,6 @@ export function StageFormDialog({ teamId, stage }: StageFormDialogProps) {
   const name = useWatch({ control, name: 'name' })
 
   const onSubmit = handleSubmit(async ({ name }) => {
-    const activeDialog = selectDialogContent(store.getState())
     if (stage) {
       await updateStage({ teamId, stageId: stage.id, body: { name } }).unwrap()
     } else {
@@ -65,10 +59,7 @@ export function StageFormDialog({ teamId, stage }: StageFormDialogProps) {
     }
     toast.success(t(stage ? 'stageEditor.stageRenamed' : 'stageEditor.stageCreated'))
 
-    if (selectDialogContent(store.getState()) === activeDialog) {
-      reset({ name })
-      dispatch(closeDialog())
-    }
+    close()
   })
 
   return (

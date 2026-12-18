@@ -127,9 +127,9 @@ export function TeamTaskBoard() {
       style={{ '--sidebar-width': '17rem' } as CSSProperties}
     >
       <div className="flex shrink-0 items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">{t('team.tasks')}</h1>
+        <h1 className="page-title">{t('team.tasks')}</h1>
         <SidebarTrigger
-          variant={isFiltersOpen ? 'secondary' : 'outline'}
+          variant={isFiltersOpen ? 'default' : 'outline'}
           size="sm"
           label={t('task.board.filters')}
           aria-pressed={isFiltersOpen}
@@ -138,7 +138,7 @@ export function TeamTaskBoard() {
       <div className="relative flex min-h-0 w-full flex-1 overflow-hidden">
         <Sidebar
           variant="floating"
-          className="absolute h-full p-0 transition-[left,right,width,visibility] group-data-[collapsible=offcanvas]:invisible"
+          className="absolute h-full p-0 transition-[left,right,width,visibility] group-data-[collapsible=offcanvas]:invisible not-dark:[&>[data-slot=sidebar-inner]]:shadow-none"
         >
           <SidebarHeader className="flex-row items-center justify-between gap-2 border-b px-4 py-3">
             <span className="truncate text-sm font-semibold">{t('task.board.filters')}</span>

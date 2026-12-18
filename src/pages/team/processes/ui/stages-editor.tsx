@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { ArrowUpDown, Loader2, Plus, Search } from 'lucide-react'
 
 import { useTranslation } from '@/shared/i18n'
-import { useAppDispatch } from '@/shared/lib/hooks'
-import { openDialog } from '@/shared/model'
+import { useDialogs } from '@/shared/lib/dialog'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group'
@@ -18,7 +17,7 @@ type StagesEditorProps = { teamId: number }
 export function StagesEditor({ teamId }: StagesEditorProps) {
   const { t } = useTranslation()
 
-  const dispatch = useAppDispatch()
+  const { openDialog } = useDialogs()
 
   const order = useStageOrder(teamId)
 
@@ -34,7 +33,7 @@ export function StagesEditor({ teamId }: StagesEditorProps) {
 
   function createStage() {
     if (!order.hasData || order.isSorting || order.isSaving) return
-    dispatch(openDialog({ id: 'stage-form', props: { teamId } }))
+    openDialog('stage-form', { teamId })
   }
 
   if (!order.hasData) {
@@ -52,14 +51,16 @@ export function StagesEditor({ teamId }: StagesEditorProps) {
   return (
     <section
       aria-labelledby="workflow-stages-heading"
-      className="bg-muted/50 flex min-h-0 flex-col gap-3 overflow-hidden border p-3"
+      className="bg-panel flex min-h-0 flex-col gap-3 overflow-hidden border p-3"
     >
       <header className="flex shrink-0 items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <h2 id="workflow-stages-heading" className="text-sm font-semibold">
             {t('header.stages')}
           </h2>
-          <Badge variant="secondary">{order.stages.length}</Badge>
+          <Badge variant="outline" className="min-w-6 px-1.5 tabular-nums">
+            {order.stages.length}
+          </Badge>
         </div>
         {!order.isSorting && (
           <div className="flex shrink-0 gap-1">

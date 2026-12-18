@@ -4,8 +4,7 @@ import { isSortable } from '@dnd-kit/react/sortable'
 
 import type { StageSchema } from '@/entities/stage'
 import { useTranslation } from '@/shared/i18n'
-import { useAppDispatch } from '@/shared/lib/hooks'
-import { openDialog } from '@/shared/model'
+import { useDialogs } from '@/shared/lib/dialog'
 import { ScrollArea } from '@/shared/ui/scroll-area'
 
 import { StageRow } from '@/pages/team/processes/ui/stage-row'
@@ -22,20 +21,20 @@ type StageListProps = {
 export function StageList({ teamId, stages, search, sorting, saving, onMove }: StageListProps) {
   const { t } = useTranslation()
 
-  const dispatch = useAppDispatch()
+  const { openDialog } = useDialogs()
 
   const query = search.trim().toLocaleLowerCase()
   const visibleStages = stages.filter(({ name }) => name.toLocaleLowerCase().includes(query))
 
   function editStage(stage: StageSchema) {
     if (sorting || saving) return
-    dispatch(openDialog({ id: 'stage-form', props: { teamId, stage } }))
+    openDialog('stage-form', { teamId, stage })
   }
 
   function deleteStage(stage: StageSchema) {
     if (sorting || saving) return
 
-    dispatch(openDialog({ id: 'delete-stage', props: { teamId, stage } }))
+    openDialog('delete-stage', { teamId, stage })
   }
 
   function handleDragEnd(event: DragEndEvent) {

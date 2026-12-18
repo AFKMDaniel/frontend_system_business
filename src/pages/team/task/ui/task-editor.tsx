@@ -8,12 +8,11 @@ import type { TaskSchema } from '@/entities/task'
 import { usePrivileged } from '@/entities/user'
 import { i18n, useTranslation } from '@/shared/i18n'
 import { useFormWithErrorHandling } from '@/shared/lib/hooks'
-import { cn, isEmptyRichText } from '@/shared/lib/utils'
+import { isEmptyRichText } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { FormInput } from '@/shared/ui/form'
 import { FormRichText } from '@/shared/ui/form'
 import { RichTextContent } from '@/shared/ui/rich-text'
-import { Separator } from '@/shared/ui/separator'
 
 const taskEditorSchema = object({
   title: string()
@@ -27,7 +26,7 @@ type TaskEditorFormValues = {
   description: string
 }
 
-const HEADING_CLASS = 'text-lg font-bold'
+const HEADING_CLASS = 'text-sm font-semibold'
 
 export function TaskEditor({ task }: { task: TaskSchema }) {
   const { t } = useTranslation()
@@ -75,15 +74,15 @@ export function TaskEditor({ task }: { task: TaskSchema }) {
 
   if (isEditing) {
     return (
-      <section className="bg-card flex flex-col gap-4 border p-5 sm:p-6">
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
+      <section className="bg-panel border p-5 sm:p-6">
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           <FormInput
             control={control}
             name="title"
             label={t('task.edit.titleLabel')}
             labelClassName={HEADING_CLASS}
             placeholder={t('task.edit.titlePlaceholder')}
-            className={cn('text-2xl font-bold md:text-2xl', 'h-auto py-1')}
+            className="h-auto py-2 text-xl font-semibold md:text-2xl"
             autoFocus
           />
           <div className="flex flex-col gap-2">
@@ -109,8 +108,8 @@ export function TaskEditor({ task }: { task: TaskSchema }) {
   }
 
   return (
-    <section className="bg-card flex flex-col gap-5 border p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className="bg-card overflow-hidden border">
+      <div className="bg-panel flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-6">
         <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words sm:text-3xl">
           {task.title}
         </h1>
@@ -128,9 +127,7 @@ export function TaskEditor({ task }: { task: TaskSchema }) {
         )}
       </div>
 
-      <Separator />
-
-      <div className="grid max-w-prose gap-2">
+      <div className="grid max-w-prose gap-2 p-5 sm:p-6">
         <h2 className="text-sm font-semibold">{t('task.description.title')}</h2>
         {!isEmptyRichText(task.description) ? (
           <RichTextContent value={task.description} className="text-base" />

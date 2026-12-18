@@ -1,15 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { object, string } from 'yup'
 
-import { useAppDispatch, useFormWithErrorHandling } from '@/shared/lib/hooks'
-import { closeDialog } from '@/shared/model'
+import type { OpenDialogControls } from '@/shared/lib/dialog'
+import { useFormWithErrorHandling } from '@/shared/lib/hooks'
 import { userApi } from '@/entities/user'
 import { i18n, useTranslation } from '@/shared/i18n'
 import { Button } from '@/shared/ui/button'
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { FormInput } from '@/shared/ui/form'
-
-export type { JoinTeamDialogProps } from './model/join-team'
 
 const joinTeamSchema = object({
   inviteCode: string()
@@ -19,8 +17,7 @@ const joinTeamSchema = object({
 
 type JoinTeamFormValues = { inviteCode: string }
 
-export function JoinTeamDialog() {
-  const dispatch = useAppDispatch()
+export function JoinTeamDialog({ close }: OpenDialogControls) {
   const { t } = useTranslation()
   const [joinTeam, { isLoading }] = userApi.useJoinTeamMutation()
   const { control, handleSubmit } = useFormWithErrorHandling<JoinTeamFormValues>({
@@ -31,7 +28,7 @@ export function JoinTeamDialog() {
 
   const onSubmit = handleSubmit(async ({ inviteCode }) => {
     await joinTeam({ inviteCode }).unwrap()
-    dispatch(closeDialog())
+    close()
   })
 
   return (

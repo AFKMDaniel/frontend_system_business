@@ -1,5 +1,5 @@
+import type { TaskSchema } from '@/entities/task'
+
 export type TaskDragData = {
-  taskId: number
-  stageId: number
-  executorUserId: number | null
+  task: TaskSchema
 }

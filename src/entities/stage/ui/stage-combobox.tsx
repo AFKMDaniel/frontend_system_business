@@ -9,6 +9,8 @@ export type StageComboboxProps<TOption extends StageOption> = {
   items: readonly TOption[]
   value: TOption | null
   disabled?: boolean
+  onOpenChange?: (open: boolean) => void
+  onOpenChangeComplete?: (open: boolean) => void
   onValueChange: (option: TOption | null) => void
 }
 

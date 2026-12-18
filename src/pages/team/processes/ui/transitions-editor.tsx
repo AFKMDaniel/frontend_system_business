@@ -77,7 +77,9 @@ export function TransitionsEditor({
           >
             {t('transitionEditor.outgoing', { name: source.name })}
           </h2>
-          <Badge variant="secondary">{configured.length}</Badge>
+          <Badge variant="outline" className="min-w-6 px-1.5 tabular-nums">
+            {configured.length}
+          </Badge>
         </div>
         <Button
           ref={addButton}
@@ -116,7 +118,7 @@ export function TransitionsEditor({
             </p>
           ) : null}
           {adding && destinations.length > 0 && (
-            <Card size="sm" className="gap-3 shadow-xs">
+            <Card size="sm" className="gap-3">
               <CardHeader>
                 <CardTitle>{t('transitionEditor.addTransition')}</CardTitle>
               </CardHeader>

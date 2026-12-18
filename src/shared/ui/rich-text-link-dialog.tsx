@@ -1,36 +1,35 @@
 import { useState } from 'react'
 
 import { useTranslation } from '@/shared/i18n'
-import { useAppDispatch } from '@/shared/lib/hooks'
-import { resolveLinkDialog, type LinkDialogResult } from '@/shared/lib/utils'
-import { closeDialog } from '@/shared/model'
+import type { AskDialogControls } from '@/shared/lib/dialog'
 import { Button } from '@/shared/ui/button'
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 
 export type RichTextLinkDialogProps = {
-  requestId: string
   url: string
   hasExistingLink: boolean
 }
 
-export function RichTextLinkDialog({ requestId, url, hasExistingLink }: RichTextLinkDialogProps) {
-  const { t } = useTranslation()
-  const dispatch = useAppDispatch()
-  const [value, setValue] = useState(url)
+export type LinkDialogResult = { type: 'apply'; url: string } | { type: 'remove' }
 
-  const finish = (result: LinkDialogResult) => {
-    resolveLinkDialog(requestId, result)
-    dispatch(closeDialog())
-  }
+export function RichTextLinkDialog({
+  url,
+  hasExistingLink,
+  confirm,
+  cancel,
+}: RichTextLinkDialogProps & AskDialogControls<LinkDialogResult>) {
+  const { t } = useTranslation()
+
+  const [value, setValue] = useState(url)
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     event.stopPropagation()
 
     const trimmed = value.trim()
-    finish(trimmed ? { type: 'apply', url: trimmed } : { type: 'remove' })
+    confirm(trimmed ? { type: 'apply', url: trimmed } : { type: 'remove' })
   }
 
   return (
@@ -50,11 +49,11 @@ export function RichTextLinkDialog({ requestId, url, hasExistingLink }: RichText
         />
       </form>
       <DialogFooter>
-        <Button type="button" variant="ghost" onClick={() => finish(null)}>
+        <Button type="button" variant="ghost" onClick={cancel}>
           {t('richText.linkCancel')}
         </Button>
         {hasExistingLink && (
-          <Button type="button" variant="outline" onClick={() => finish({ type: 'remove' })}>
+          <Button type="button" variant="outline" onClick={() => confirm({ type: 'remove' })}>
             {t('richText.linkRemove')}
           </Button>
         )}

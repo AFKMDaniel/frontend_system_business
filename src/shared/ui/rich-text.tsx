@@ -24,9 +24,8 @@ import remarkBreaks from 'remark-breaks'
 import remarkGfm from 'remark-gfm'
 
 import { useTranslation } from '@/shared/i18n'
-import { useAppDispatch } from '@/shared/lib/hooks'
-import { cn, createLinkDialogRequest } from '@/shared/lib/utils'
-import { openDialog } from '@/shared/model'
+import { useDialogs } from '@/shared/lib/dialog'
+import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 
 /**
@@ -132,7 +131,7 @@ export function RichTextEditor({
   className,
 }: RichTextEditorProps) {
   const { t } = useTranslation()
-  const dispatch = useAppDispatch()
+  const { askDialog } = useDialogs()
 
   const editor = useEditor({
     extensions: [
@@ -223,36 +222,20 @@ export function RichTextEditor({
     return null
   }
 
-  const openLinkDialog = () => {
+  const openLinkDialog = async () => {
     const previousUrl = editor.getAttributes('link').href as string | undefined
-    const { requestId, result } = createLinkDialogRequest()
-
-    // Intentional cross-layer contract: the dialog host and registry live in
-    // the app layer, while the trigger lives here in shared. `shared` only
-    // dispatches the request; the app registers the matching dialog.
-    dispatch(
-      openDialog({
-        id: 'rich-text-link',
-        props: {
-          requestId,
-          url: previousUrl ?? '',
-          hasExistingLink: Boolean(previousUrl),
-        },
-      }),
-    )
-
-    void result.then((linkResult) => {
-      if (!linkResult || editor.isDestroyed) {
-        return
-      }
-
-      if (linkResult.type === 'remove') {
-        editor.chain().focus().extendMarkRange('link').unsetLink().run()
-        return
-      }
-
-      editor.chain().focus().extendMarkRange('link').setLink({ href: linkResult.url }).run()
+    const result = await askDialog('rich-text-link', {
+      url: previousUrl ?? '',
+      hasExistingLink: Boolean(previousUrl),
     })
+    if (result.status === 'cancelled' || editor.isDestroyed) return
+
+    if (result.value.type === 'remove') {
+      editor.chain().focus().extendMarkRange('link').unsetLink().run()
+      return
+    }
+
+    editor.chain().focus().extendMarkRange('link').setLink({ href: result.value.url }).run()
   }
 
   return (

@@ -121,7 +121,7 @@
       "deadline": "Deadline",
       "closed": "Closed",
       "grade": "Grade",
-      "changeStageError": "Failed to change task stage.",
+      "changeStageError": "Failed to update the task status.",
       "changeAssigneeError": "Failed to update the assignee.",
       "changeDeadlineError": "Failed to update the deadline."
     },

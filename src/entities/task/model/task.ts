@@ -15,6 +15,7 @@ export interface TaskSchema {
   title: string
   description: string
   stage: StageSchema
+  change_stage_at: string
   deadline: string
   grade: GradeTask | null
   close_date: string | null

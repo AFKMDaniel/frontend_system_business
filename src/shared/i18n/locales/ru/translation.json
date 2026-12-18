@@ -121,7 +121,7 @@
       "deadline": "Срок",
       "closed": "Закрыта",
       "grade": "Оценка",
-      "changeStageError": "Не удалось изменить этап задачи.",
+      "changeStageError": "Не удалось обновить статус задачи.",
       "changeAssigneeError": "Не удалось обновить исполнителя.",
       "changeDeadlineError": "Не удалось обновить срок."
     },

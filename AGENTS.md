@@ -30,10 +30,10 @@ Frontend for a business-management system (teams, tasks, meetings, calendar, com
 
 ## Dialogs
 
-- Dialog state is a Redux slice with `openDialog`/`closeDialog`/`clearDialogContent` actions and selectors.
-- `DialogPropsMap`, `DialogId`, `DialogPayload` and `DialogRegistry` are declared globally. `DialogPropsMap` is the single source of truth: `DialogId` is derived as `keyof DialogPropsMap` (there is no separate ID constants object).
-- Dialog components are registered in a registry map and rendered by a single dialog host. The registry pulls in dialog components, so it must never be imported by the store.
-- Open a dialog with `dispatch(openDialog({ id: 'join-team' }))`; props are type-checked per dialog ID.
+- `DialogProvider` owns the open dialogs and their layer order. Call `useDialogs()` from `@/shared/lib/dialog` to access `openDialog` and `askDialog`.
+- Declare inputs in `DialogPropsMap` and confirmation values in `DialogResultMap`. IDs in `DialogResultMap` are registered in `askDialogRegistry`. The other IDs are registered in `openDialogRegistry`.
+- Use `openDialog('join-team')` for windows with no result and `await askDialog('grade-task')` to collect a value. Handle both `confirmed` and `cancelled` results.
+- Result dialogs receive `confirm` and `cancel` callbacks. The calling workflow handles requests based on their results.
 
 ## Localization
 
