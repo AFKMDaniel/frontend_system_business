@@ -4,14 +4,13 @@ import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import type { DateRange } from 'react-day-picker'
 
-import { selectAllMembers, teamApi } from '@/entities/team'
+import { FormExecutorCombobox, useExecutorOptions } from '@/entities/team'
+import type { ExecutorOption } from '@/entities/team'
 import { userApi } from '@/entities/user'
 import { useTranslation } from '@/shared/i18n'
 import { useTeamId } from '@/shared/lib/use-team-id'
-import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
 import { Button } from '@/shared/ui/button'
 import { FilterGroup } from '@/shared/ui/filter-group'
-import { FormCombobox } from '@/shared/ui/form'
 import { FormDatePicker } from '@/shared/ui/form'
 import {
   Sidebar,
@@ -20,28 +19,13 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/shared/ui/sidebar'
-import {
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxTrigger,
-  ComboboxValue,
-} from '@/shared/ui/combobox'
 
 import type { TaskListParams } from '@/entities/task'
 
-import { TaskBoardBody } from './task-board-body'
-
-type ExecutorOption = {
-  value: string
-  label: string
-  userId?: number
-}
+import { TaskBoardBody } from '@/pages/team/tasks/ui/task-board-body'
 
 type TaskFilterFormValues = {
-  executor: ExecutorOption
+  executor: ExecutorOption | null
   dateRange?: DateRange
 }
 
@@ -50,25 +34,11 @@ export function TeamTaskBoard() {
   const skip = teamId == null
   const { t } = useTranslation()
 
-  const { data: members } = teamApi.useGetTeamMembersQuery(
-    { teamId: teamId ?? 0 },
-    {
-      skip,
-      selectFromResult: ({ data }) => ({
-        data: data ? selectAllMembers(data) : undefined,
-      }),
-    },
-  )
+  const { data: currentUser } = userApi.useGetUserMeQuery()
+  const members = useExecutorOptions(teamId)
 
   const executorOptions = useMemo<ExecutorOption[]>(
-    () => [
-      { value: 'all', label: t('task.board.allExecutors') },
-      ...(members ?? []).map((member) => ({
-        value: String(member.user.id),
-        label: member.user.email,
-        userId: member.user.id,
-      })),
-    ],
+    () => [{ value: 'all', label: t('task.board.allExecutors') }, ...members],
     [members, t],
   )
 
@@ -106,14 +76,11 @@ export function TeamTaskBoard() {
 
   const onSubmit = handleSubmit((values) => {
     setAppliedFilters({
-      executorId:
-        values.executor && values.executor.value !== 'all' ? Number(values.executor.value) : null,
+      executorId: values.executor?.userId ?? null,
       dateRange: values.dateRange,
     })
     reset(values)
   })
-
-  const { data: currentUser } = userApi.useGetUserMeQuery()
 
   if (skip) {
     return null
@@ -148,50 +115,12 @@ export function TeamTaskBoard() {
           <SidebarContent>
             <form id="task-filters" onSubmit={onSubmit} className="flex flex-col gap-5 p-4">
               <FilterGroup label={t('task.board.assignee')}>
-                <FormCombobox
+                <FormExecutorCombobox
                   control={control}
                   name="executor"
                   items={executorOptions}
-                  itemToStringLabel={(option) =>
-                    executorOptions.find((item) => item.value === option.value)?.label ??
-                    option.label
-                  }
-                >
-                  <ComboboxTrigger
-                    type="button"
-                    render={
-                      <Button variant="outline" className="w-full justify-between font-normal" />
-                    }
-                  >
-                    <ComboboxValue />
-                  </ComboboxTrigger>
-                  <ComboboxContent>
-                    <ComboboxInput
-                      showTrigger={false}
-                      placeholder={t('task.board.searchExecutor')}
-                    />
-                    <ComboboxEmpty>{t('task.board.noExecutors')}</ComboboxEmpty>
-                    <ComboboxList>
-                      {(option) => (
-                        <ComboboxItem key={option.value} value={option}>
-                          {option.userId != null && (
-                            <Avatar size="sm">
-                              <AvatarFallback>
-                                {option.label.charAt(0).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
-                          )}
-                          <span className="truncate">
-                            {option.label}
-                            {option.userId != null && option.userId === currentUser?.id && (
-                              <span className="text-muted-foreground"> ({t('task.board.me')})</span>
-                            )}
-                          </span>
-                        </ComboboxItem>
-                      )}
-                    </ComboboxList>
-                  </ComboboxContent>
-                </FormCombobox>
+                  currentUserId={currentUser?.id}
+                />
               </FilterGroup>
 
               <FilterGroup label={t('task.board.dateRange')}>

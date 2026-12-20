@@ -8,33 +8,33 @@
 
 :root {
   --radius: 0rem;
-  --background: #f7f8fb;
-  --foreground: #1c2333;
+  --background: #f7f7f7;
+  --foreground: #202020;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: #5046c7;
+  --primary: #303030;
   --primary-foreground: #ffffff;
-  --secondary: #eef0f6;
+  --secondary: #eeeeee;
   --secondary-foreground: var(--foreground);
-  --muted: #e5e8f1;
-  --muted-foreground: #555e73;
-  --accent: #ebe8fc;
-  --accent-foreground: #3c329b;
+  --muted: #e3e3e3;
+  --muted-foreground: #606060;
+  --accent: #dedede;
+  --accent-foreground: #202020;
   --destructive: oklch(0.5 0.198 26);
   --warning: #805500;
   --success: #07805f;
-  --border: #b6bfd0;
+  --border: #cccccc;
   --panel: color-mix(in oklab, var(--muted), var(--background));
   --card-border: var(--border);
-  --input: #79849b;
+  --input: #858585;
   --ring: var(--primary);
-  --chart-1: #8880df;
-  --chart-2: #6b60d5;
+  --chart-1: #999999;
+  --chart-2: #636363;
   --chart-3: var(--primary);
-  --chart-4: #4236a5;
-  --chart-5: #32297f;
+  --chart-4: #1e1e1e;
+  --chart-5: #090909;
   --sidebar: var(--panel);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -46,28 +46,28 @@
 }
 
 .dark {
-  --background: #12141a;
-  --foreground: #eef0f7;
-  --card: #222735;
-  --popover: #1e2330;
-  --primary: #aaa2ff;
-  --primary-foreground: #211b4d;
-  --secondary: #2a3040;
-  --muted: #222835;
-  --muted-foreground: #abb4c9;
-  --accent: #302c4b;
-  --accent-foreground: #e2deff;
+  --background: #151515;
+  --foreground: #f2f2f2;
+  --card: #292929;
+  --popover: #262626;
+  --primary: #e5e5e5;
+  --primary-foreground: #191919;
+  --secondary: #333333;
+  --muted: #272727;
+  --muted-foreground: #b5b5b5;
+  --accent: #393939;
+  --accent-foreground: #fafafa;
   --destructive: oklch(0.704 0.191 22.216);
   --warning: #f5cb5c;
   --success: #42d4a3;
-  --border: #343c4d;
+  --border: #404040;
   --card-border: color-mix(in oklab, var(--foreground) 10%, transparent);
-  --input: #6d7891;
-  --chart-1: #d6d1ff;
-  --chart-2: #beb7ff;
+  --input: #777777;
+  --chart-1: #ffffff;
+  --chart-2: #f4f4f4;
   --chart-3: var(--primary);
-  --chart-4: #9288f5;
-  --chart-5: #7c70e6;
+  --chart-4: #aaaaaa;
+  --chart-5: #777777;
 }
 
 @theme inline {

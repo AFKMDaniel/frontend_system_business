@@ -1,37 +1,26 @@
-import { ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { ExecutorInfo, selectAllMembers, teamApi } from '@/entities/team'
+import { ExecutorCombobox, ExecutorInfo, useExecutorOptions } from '@/entities/team'
 import { taskApi } from '@/entities/task'
 import type { TaskSchema } from '@/entities/task'
 import { usePrivileged, userApi } from '@/entities/user'
 import { useTranslation } from '@/shared/i18n'
-import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
 import { Button } from '@/shared/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
 
-import { getAssigneeActions } from '../model/assignee-actions'
+import { getAssigneeActions } from '@/pages/team/task/model/assignee-actions'
 
 export function TaskAssigneeSelect({ task }: { task: TaskSchema }) {
   const { t } = useTranslation()
+
   const { data: currentUser } = userApi.useGetUserMeQuery()
   const isPrivileged = usePrivileged(task.team_id)
-  const [updateTaskExecutor] = taskApi.useUpdateTaskExecutorMutation()
-  const { data: membersData } = teamApi.useGetTeamMembersQuery(
-    { teamId: task.team_id },
-    {
-      selectFromResult: ({ data }) => ({
-        data: data ? selectAllMembers(data) : undefined,
-      }),
-    },
-  )
-  const members = membersData ?? []
-  const executorEmail = task.executor?.email ?? null
+  const members = useExecutorOptions(task.team_id)
+
+  const [updateTaskExecutor, { isLoading }] = taskApi.useUpdateTaskExecutorMutation()
+
+  const executorId = task.executor_user_id
+  const selectedMember = members.find((option) => option.userId === executorId)
+  const executorEmail = selectedMember?.label ?? task.executor?.email ?? null
 
   const actions = getAssigneeActions({
     stageType: task.stage.type,
@@ -41,6 +30,8 @@ export function TaskAssigneeSelect({ task }: { task: TaskSchema }) {
   })
 
   const handleAssigneeChange = async (userId: number | null) => {
+    if (userId === executorId) return
+
     try {
       await updateTaskExecutor({
         teamId: task.team_id,
@@ -68,34 +59,24 @@ export function TaskAssigneeSelect({ task }: { task: TaskSchema }) {
     return <ExecutorInfo email={executorEmail} />
   }
 
-  const assigneeOptions = members.filter((member) => member.user.id !== task.executor_user_id)
+  const unassigned = { value: 'unassigned', label: t('executor.unassigned') }
+  const options = actions.canUnassign || executorId == null ? [unassigned, ...members] : [...members]
+  let selected = selectedMember
+  if (executorId != null && !selected && executorEmail) {
+    selected = { value: String(executorId), label: executorEmail, userId: executorId }
+    options.unshift(selected)
+  }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="xs" className="gap-1">
-          <ExecutorInfo email={executorEmail} />
-          <ChevronDown className="text-muted-foreground size-3" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-64 overflow-y-auto">
-        {actions.canUnassign && (
-          <DropdownMenuItem onClick={() => void handleAssigneeChange(null)}>
-            {t('executor.unassigned')}
-          </DropdownMenuItem>
-        )}
-        {assigneeOptions.map((member) => (
-          <DropdownMenuItem
-            key={member.user.id}
-            onClick={() => void handleAssigneeChange(member.user.id)}
-          >
-            <Avatar size="sm">
-              <AvatarFallback>{member.user.email.charAt(0).toUpperCase()}</AvatarFallback>
-            </Avatar>
-            <span className="truncate">{member.user.email}</span>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <ExecutorCombobox
+      className="w-50 min-w-0 shrink"
+      items={options}
+      currentUserId={currentUser?.id}
+      value={executorId == null ? unassigned : selected ?? null}
+      disabled={isLoading}
+      onValueChange={(option) => {
+        if (option) void handleAssigneeChange(option.userId ?? null)
+      }}
+    />
   )
 }

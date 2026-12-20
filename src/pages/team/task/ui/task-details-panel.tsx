@@ -12,7 +12,7 @@ export function TaskDetailsPanel({ task }: { task: TaskSchema }) {
 
   return (
     <aside className="bg-card flex flex-col border px-4 pb-2">
-      <h2 className="bg-panel -mx-4 border-b px-4 py-4 text-base font-semibold lg:leading-9">
+      <h2 className="-mx-4 border-b px-4 py-4 text-base font-semibold lg:leading-9">
         {t('task.details.title')}
       </h2>
 

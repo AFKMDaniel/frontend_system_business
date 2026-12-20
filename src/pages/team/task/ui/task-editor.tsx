@@ -74,7 +74,7 @@ export function TaskEditor({ task }: { task: TaskSchema }) {
 
   if (isEditing) {
     return (
-      <section className="bg-panel border p-5 sm:p-6">
+      <section className="bg-card border p-5 sm:p-6">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           <FormInput
             control={control}
@@ -82,7 +82,7 @@ export function TaskEditor({ task }: { task: TaskSchema }) {
             label={t('task.edit.titleLabel')}
             labelClassName={HEADING_CLASS}
             placeholder={t('task.edit.titlePlaceholder')}
-            className="h-auto py-2 text-xl font-semibold md:text-2xl"
+            className="h-auto py-2 text-xl font-semibold md:text-2xl dark:bg-background"
             autoFocus
           />
           <div className="flex flex-col gap-2">
@@ -109,7 +109,7 @@ export function TaskEditor({ task }: { task: TaskSchema }) {
 
   return (
     <section className="bg-card overflow-hidden border">
-      <div className="bg-panel flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-6">
         <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words sm:text-3xl">
           {task.title}
         </h1>

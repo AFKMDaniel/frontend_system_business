@@ -19,10 +19,14 @@ export function TaskStageSelect({ task }: { task: TaskSchema }) {
 
   const [closingStages, setClosingStages] = useState<StageSchema[] | null>(null)
 
-  const visibleStages = closingStages ?? allowedStages
+  const visibleStages = useMemo(
+    () =>
+      closingStages ?? [task.stage, ...allowedStages.filter((stage) => stage.id !== task.stage.id)],
+    [closingStages, task.stage, allowedStages],
+  )
   const options = useMemo(() => visibleStages.map(toStageOption), [visibleStages])
 
-  if (options.length === 0) {
+  if (options.length === 1) {
     return (
       <Badge
         variant="outline"
@@ -46,7 +50,7 @@ export function TaskStageSelect({ task }: { task: TaskSchema }) {
         if (!open) setClosingStages(null)
       }}
       onValueChange={(option) => {
-        if (!option) return
+        if (!option || option.stage.id === task.stage.id) return
 
         setClosingStages(visibleStages)
         void changeStage(task.team_id, task.id, option.stage)
